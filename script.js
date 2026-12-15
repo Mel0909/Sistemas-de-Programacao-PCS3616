@@ -46,17 +46,59 @@ const EXTRAS = [
      </div>`;
 })();
 
-/* ---------- menu retrátil ---------- */
+/* ---------- menu: recolhível no desktop, gaveta no celular ---------- */
 (function menu(){
   const btn = document.getElementById('menuToggle');
   if(!btn) return;
-  const KEY = 'pcs3616-nav';
-  if(localStorage.getItem(KEY) === 'off') document.body.classList.add('nav-collapsed');
+  const KEY     = 'pcs3616-nav';
+  const celular = window.matchMedia('(max-width: 900px)');
+  const lateral = document.querySelector('.sidebar');
+  const html    = document.documentElement;
+  const corpo   = document.body;
+
+  function fecha(){
+    html.classList.remove('nav-open');
+    corpo.classList.remove('nav-open');
+    btn.setAttribute('aria-expanded', 'false');
+  }
+
+  /* botão de fechar, só visível no celular */
+  if(lateral && !lateral.querySelector('.side-close')){
+    const x = document.createElement('button');
+    x.className = 'side-close';
+    x.type = 'button';
+    x.setAttribute('aria-label', 'Fechar menu');
+    x.innerHTML = '&times;';
+    x.addEventListener('click', fecha);
+    lateral.prepend(x);
+  }
+
+  /* a preferência guardada vale só no desktop; no celular a gaveta
+     começa sempre fechada, que é o estado natural da página */
+  if(localStorage.getItem(KEY) === 'off') corpo.classList.add('nav-collapsed');
+
   btn.addEventListener('click', () => {
-    const off = document.body.classList.toggle('nav-collapsed');
+    if(celular.matches){
+      const aberto = !corpo.classList.contains('nav-open');
+      html.classList.toggle('nav-open', aberto);
+      corpo.classList.toggle('nav-open', aberto);
+      btn.setAttribute('aria-expanded', String(aberto));
+      return;
+    }
+    const off = corpo.classList.toggle('nav-collapsed');
     btn.setAttribute('aria-expanded', String(!off));
     localStorage.setItem(KEY, off ? 'off' : 'on');
   });
+
+  /* fecha ao tocar no véu, ao escolher um item da lista ou com Esc */
+  document.addEventListener('click', (e) => {
+    if(!corpo.classList.contains('nav-open')) return;
+    if(e.target.closest('#menuToggle')) return;
+    if(e.target.closest('.sidebar') && !e.target.closest('a')) return;
+    fecha();
+  });
+  document.addEventListener('keydown', (e) => { if(e.key === 'Escape') fecha(); });
+  celular.addEventListener('change', fecha);
 })();
 
 /* ---------- blocos retráteis ---------- */
