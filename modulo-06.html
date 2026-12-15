@@ -1,0 +1,354 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Módulo 06 · Macros e Montadores IV — PCS3616</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="estilo.css">
+</head>
+<body>
+
+<div class="grid-overlay"></div>
+<div class="app-shell">
+
+  <aside class="sidebar">
+    <div class="brand"><a href="index.html">PCS 3616</a></div>
+    <div class="brand-sub">Sistemas de Programação<br>Escola Politécnica da USP<br>Prof. João José Neto (teoria)<br>Prof. Higor Amario de Souza (lab)</div>
+    <nav id="sidebarNav"></nav>
+  </aside>
+
+  <div class="content-col">
+
+    <nav class="topbar" id="top">
+      <div class="crumb-group">
+        <button class="menu-toggle" id="menuToggle" aria-label="Abrir/fechar menu" aria-expanded="true">
+          <span></span><span></span><span></span>
+        </button>
+        <span class="crumb">Módulo 06 · Macros e Montadores IV</span>
+      </div>
+      <div class="tabs">
+        <a href="#ideia">A ideia</a>
+        <a href="#mecanica">Definição e expansão</a>
+        <a href="#parametros">Parâmetros</a>
+        <a href="#rotulos">Rótulos locais</a>
+        <a href="#aninhadas">Aninhadas e recursivas</a>
+        <a href="#versus">Macro × sub-rotina</a>
+        <a href="#implementa">Implementação</a>
+        <a href="#montador4">Montadores IV</a>
+      </div>
+    </nav>
+
+    <header class="hero solo">
+      <div class="hero-text">
+        <div class="eyebrow">Módulo 06 · texto que vira texto</div>
+        <h1><span class="tone-a">O macroprocessador não entende de máquina.</span> <span class="tone-b">Ele entende de texto.</span></h1>
+        <p class="hero-sub">Macro é substituição de texto por texto, feita <b>antes</b> da montagem. O macroprocessador não sabe o que é um acumulador, não sabe quanto ocupa uma instrução e não produz um único byte de código — ele entrega ao montador um fonte maior do que recebeu. Guardar essa separação é a chave do módulo: tudo que parece estranho em macro (rótulo repetido, recursão que explode, parâmetro que vira lixo) se explica lembrando que é manipulação de texto, não de programa.</p>
+        <div class="hero-meta">
+          <span><b>Aulas</b>15 e 16 · 12 e 16/03</span>
+          <span><b>Cai na</b>P2</span>
+          <span><b>Entrada</b>fonte com macros</span>
+          <span><b>Saída</b>fonte sem macros</span>
+          <span><b>Momento</b>antes do montador</span>
+        </div>
+      </div>
+    </header>
+
+    <main>
+
+      <!-- ============================================ -->
+      <section class="panel" id="ideia">
+        <div class="eyebrow">Motivação</div>
+        <h2>O problema que macro resolve</h2>
+        <p>Programar a MVN produz sequências que se repetem com pequenas variações: salvar o acumulador, somar dois valores guardando o resultado, trocar o conteúdo de duas posições. Escrever isso vinte vezes é convite a erro, e cada repetição é um lugar a mais para consertar quando a lógica muda.</p>
+
+        <div class="card-grid">
+          <div class="card">
+            <span class="tag red">Sem macro</span>
+            <h3>Copiar e colar</h3>
+            <p>Vinte cópias do mesmo trecho, com rótulos diferentes a cada vez para não colidir. Um erro na lógica significa vinte correções — e a décima sétima sempre escapa.</p>
+          </div>
+          <div class="card">
+            <span class="tag teal">Com macro</span>
+            <h3>Um lugar só</h3>
+            <p>A sequência é escrita uma vez, com os pontos variáveis marcados como parâmetros. Cada uso é uma linha. Corrigir a lógica é corrigir a definição.</p>
+          </div>
+        </div>
+
+        <div class="callout">
+          <b>Por que não usar sub-rotina, então?</b> Porque sub-rotina custa chamada e retorno a cada uso, e na MVN o retorno ainda traz o problema da não-reentrância. Macro paga em <em>espaço</em> (o código aparece inteiro em cada ponto de uso) para não pagar em <em>tempo</em>. É o compromisso clássico — e a seção <a href="#versus">macro × sub-rotina</a> fecha a comparação, que é pergunta certa de prova.
+        </div>
+      </section>
+
+      <!-- ============================================ -->
+      <section class="panel" id="mecanica">
+        <div class="eyebrow">Mecânica</div>
+        <h2>Definir, chamar, expandir</h2>
+        <p>Três momentos distintos, e confundi-los é a origem de quase todo mal-entendido sobre macros.</p>
+
+        <div class="solve-step">
+          <span class="step-num">1</span>
+          <div class="step-body">
+            <span class="step-title">Definição</span>
+            <p>O macroprocessador encontra a abertura da definição, <b>guarda o corpo como texto</b> numa tabela de macros e não gera nada. O corpo não é analisado nem validado nesse momento — pode até conter instruções inexistentes, que ninguém reclama enquanto a macro não for usada.</p>
+          </div>
+        </div>
+        <div class="solve-step">
+          <span class="step-num">2</span>
+          <div class="step-body">
+            <span class="step-title">Chamada</span>
+            <p>Uma linha cujo campo de operação casa com um nome na tabela de macros. Os campos restantes da linha são os <b>parâmetros reais</b>.</p>
+          </div>
+        </div>
+        <div class="solve-step">
+          <span class="step-num">3</span>
+          <div class="step-body">
+            <span class="step-title">Expansão</span>
+            <p>O corpo guardado é copiado para a saída, trocando cada ocorrência de parâmetro formal pelo parâmetro real correspondente. A linha de chamada desaparece; no lugar dela ficam N linhas.</p>
+          </div>
+        </div>
+
+        <div class="asmblock"><span class="cm">; definicao — o corpo so e guardado, nada e gerado aqui</span>
+<span class="ps">MACRO</span>  <span class="lb">SOMA3</span>  <span class="ar">&amp;X, &amp;Y, &amp;Z, &amp;R</span>
+        <span class="op">LD</span>  <span class="ar">&amp;X</span>
+        <span class="op">+</span>   <span class="ar">&amp;Y</span>
+        <span class="op">+</span>   <span class="ar">&amp;Z</span>
+        <span class="op">MM</span>  <span class="ar">&amp;R</span>
+<span class="ps">MEND</span>
+
+<span class="cm">; chamada</span>
+        <span class="op">SOMA3</span> <span class="ar">A, B, C, TOT</span>
+
+<span class="cm">; o que o MONTADOR recebe (o texto expandido)</span>
+        <span class="op">LD</span>  <span class="ar">A</span>
+        <span class="op">+</span>   <span class="ar">B</span>
+        <span class="op">+</span>   <span class="ar">C</span>
+        <span class="op">MM</span>  <span class="ar">TOT</span></div>
+
+        <div class="callout warn">
+          <b>A grafia varia.</b> <code>MACRO</code>/<code>MEND</code> e o <code>&amp;</code> antes do parâmetro são a convenção clássica dos macroassembladores, usada aqui por clareza. O material do Prof. JJ e o enunciado do laboratório definem a sintaxe que vale — confirme antes de implementar. O que <b>não</b> muda é o mecanismo: guardar texto, substituir, emitir.
+        </div>
+      </section>
+
+      <!-- ============================================ -->
+      <section class="panel" id="parametros">
+        <div class="eyebrow">Parâmetros</div>
+        <h2>Formais e reais — e por que a substituição é cega</h2>
+
+        <div class="card-grid">
+          <div class="card">
+            <span class="tag">Formal</span>
+            <h3>O nome na definição</h3>
+            <p><code>&amp;X</code>, <code>&amp;Y</code>: marcadores de posição. Não têm valor, não têm tipo, não ocupam memória. São buracos no texto.</p>
+          </div>
+          <div class="card">
+            <span class="tag">Real</span>
+            <h3>O texto na chamada</h3>
+            <p>O que estiver escrito na chamada, <b>literalmente</b>. Pode ser um rótulo, um número, ou qualquer coisa — inclusive algo que não faz sentido nenhum naquela posição.</p>
+          </div>
+        </div>
+
+        <div class="callout trap">
+          <b>A substituição não verifica nada.</b> Se você chamar <code>SOMA3 A, B, C</code> esquecendo o quarto parâmetro, o macroprocessador substitui <code>&amp;R</code> por nada e entrega ao montador a linha <code>MM</code> sem operando. O erro não aparece como "faltou parâmetro na macro"; aparece como erro de montagem numa linha que <b>você nunca escreveu</b> e que não existe no seu fonte. Depurar macro é depurar o texto expandido — por isso todo macroprocessador decente consegue listar a expansão.
+        </div>
+      </section>
+
+      <!-- ============================================ -->
+      <section class="panel" id="rotulos">
+        <div class="eyebrow">O problema clássico</div>
+        <h2>Rótulos dentro da macro</h2>
+        <p>Suponha uma macro com um desvio interno. O corpo precisa de um rótulo para o <code>JZ</code> apontar:</p>
+
+        <div class="asmblock"><span class="ps">MACRO</span>  <span class="lb">ABS</span>  <span class="ar">&amp;V</span>          <span class="cm">; valor absoluto de &amp;V no AC</span>
+        <span class="op">LD</span>  <span class="ar">&amp;V</span>
+        <span class="op">JN</span>  <span class="lb">NEGAT</span>
+        <span class="op">JP</span>  <span class="lb">PRONTO</span>
+<span class="lb">NEGAT</span>   <span class="op">LV</span>  <span class="hx">/000</span>
+        <span class="op">-</span>   <span class="ar">&amp;V</span>
+<span class="lb">PRONTO</span>  <span class="cm">; segue</span>
+<span class="ps">MEND</span></div>
+
+        <p>Use a macro <b>duas</b> vezes e o texto expandido conterá dois rótulos <code>NEGAT</code> e dois <code>PRONTO</code>. O montador acusa <b>símbolo duplicado</b> — e acusa com razão, porque para ele não existe macro nenhuma: existe um fonte com dois rótulos iguais.</p>
+
+        <div class="card-grid">
+          <div class="card">
+            <span class="tag amber">Solução 1</span>
+            <h3>Rótulo gerado</h3>
+            <p>O macroprocessador cria um nome único a cada expansão — tipicamente um prefixo mais um contador: <code>..0001NEGAT</code>, <code>..0002NEGAT</code>. É a solução padrão dos macroassembladores reais.</p>
+          </div>
+          <div class="card">
+            <span class="tag amber">Solução 2</span>
+            <h3>Rótulo como parâmetro</h3>
+            <p>Quem chama passa os nomes a usar. Funciona, empurra o problema para o usuário da macro e polui a chamada. Aparece em material didático justamente por ser explícita.</p>
+          </div>
+        </div>
+
+        <div class="callout">
+          <b>Isto é escopo — e o macroprocessador não tem nenhum.</b> Guarde a frase: macro não cria escopo, ela cria texto. A noção de "nome local a um trecho" só vai aparecer no módulo 07, quando o compilador passar a manter uma tabela de símbolos com estrutura de blocos. Contrastar as duas coisas é uma ótima resposta de teoria.
+        </div>
+      </section>
+
+      <!-- ============================================ -->
+      <section class="panel" id="aninhadas">
+        <div class="eyebrow">Casos difíceis</div>
+        <h2>Macros aninhadas, encaixadas e recursivas</h2>
+        <p>Três situações diferentes que a literatura às vezes mistura. Vale separá-las, porque a prova costuma perguntar qual delas o macroprocessador aguenta.</p>
+
+        <div class="table-wrap">
+          <table class="ntable">
+            <thead>
+              <tr><th>Caso</th><th>O que é</th><th>O que o macroprocessador precisa</th></tr>
+            </thead>
+            <tbody>
+              <tr><td class="txt"><b>Chamada aninhada</b></td><td class="txt">o corpo de uma macro chama outra macro</td><td class="txt">expandir o resultado da expansão: reprocessar a saída até não sobrar chamada</td></tr>
+              <tr class="hl"><td class="txt"><b>Definição encaixada</b></td><td class="txt">o corpo de uma macro <em>define</em> outra macro</td><td class="txt">a definição interna só passa a existir quando a externa é expandida</td></tr>
+              <tr class="hl"><td class="txt"><b>Recursiva</b></td><td class="txt">a macro chama a si mesma</td><td class="txt">uma condição de parada avaliada <b>em tempo de expansão</b>, não de execução</td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div class="callout trap">
+          <b>Recursão em macro termina na expansão, não na execução.</b> Se a macro não tiver um teste que o próprio macroprocessador saiba avaliar — tipicamente uma comparação entre parâmetros, por meio de diretivas condicionais —, a expansão não para e o processador entra em laço infinito gerando texto. Repare na diferença de natureza para a recursão de sub-rotina, que acontece com o programa rodando: <b>uma gera código, a outra gasta memória em execução</b>. Essa distinção é um item de prova quase pronto.
+        </div>
+
+        <div class="callout">
+          <b>Consequência prática:</b> macro recursiva é um gerador de código, não um laço. Expandir uma macro recursiva N vezes produz N cópias do corpo — o programa resultante fica maior, mas roda sem nenhum desvio. É a versão primitiva do que compiladores modernos chamam de desenrolar de laço.
+        </div>
+      </section>
+
+      <!-- ============================================ -->
+      <section class="panel" id="versus">
+        <div class="eyebrow">A comparação</div>
+        <h2>Macro × sub-rotina</h2>
+        <p>Se houver uma única tabela deste módulo para levar para a prova, é esta.</p>
+
+        <div class="table-wrap">
+          <table class="ntable">
+            <thead>
+              <tr><th></th><th>Macro</th><th>Sub-rotina</th></tr>
+            </thead>
+            <tbody>
+              <tr class="hl"><td class="txt"><b>Quando acontece</b></td><td class="txt">tempo de montagem (antes dela, na verdade)</td><td class="txt">tempo de execução</td></tr>
+              <tr><td class="txt"><b>Cópias do código</b></td><td class="txt">uma por uso</td><td class="txt">uma só, compartilhada</td></tr>
+              <tr><td class="txt"><b>Custo em tempo</b></td><td class="txt">nenhum: não há desvio</td><td class="txt">chamada + retorno a cada uso</td></tr>
+              <tr><td class="txt"><b>Custo em espaço</b></td><td class="txt">cresce com o número de usos</td><td class="txt">constante</td></tr>
+              <tr class="hl"><td class="txt"><b>Parâmetros</b></td><td class="txt">substituição de texto</td><td class="txt">valores em memória, combinados por convenção</td></tr>
+              <tr><td class="txt"><b>Recursão</b></td><td class="txt">possível na expansão; gera código</td><td class="txt">precisa de pilha, que a MVN não tem</td></tr>
+              <tr><td class="txt"><b>Erro aparece</b></td><td class="txt">no texto expandido, não no seu fonte</td><td class="txt">no fonte, onde você escreveu</td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div class="callout">
+          <b>Critério de escolha, em uma linha:</b> trecho curto e usado em caminho crítico → macro; trecho longo e usado em muitos lugares → sub-rotina. Em máquina pequena como a MVN, a pressão por espaço costuma ganhar da pressão por tempo, o que empurra para sub-rotina — exatamente o contrário do que acontece numa máquina moderna com memória de sobra.
+        </div>
+      </section>
+
+      <!-- ============================================ -->
+      <section class="panel" id="implementa">
+        <div class="eyebrow">Implementação</div>
+        <h2>Como se escreve um macroprocessador</h2>
+        <p>A estrutura é mais simples do que a do montador, porque não há contador de posição nem geração de código. O que existe é uma tabela de macros e um laço de substituição.</p>
+
+        <div class="pyblock"><span class="cm"># tabela de macros: nome -> (parametros formais, corpo como lista de linhas)</span>
+macros = {}
+
+<span class="kw">def</span> <span class="fn">processa</span>(linhas):
+    saida, i = [], <span class="nu">0</span>
+    <span class="kw">while</span> i &lt; <span class="fn">len</span>(linhas):
+        rot, op, args = linhas[i]
+
+        <span class="kw">if</span> op == <span class="st">'MACRO'</span>:                 <span class="cm"># 1. DEFINICAO: so guarda texto</span>
+            nome, formais = rot, args
+            corpo, i = [], i + <span class="nu">1</span>
+            <span class="kw">while</span> linhas[i][<span class="nu">1</span>] != <span class="st">'MEND'</span>:  <span class="cm"># cuidado: definicao encaixada</span>
+                corpo.append(linhas[i]); i += <span class="nu">1</span>
+            macros[nome] = (formais, corpo)
+
+        <span class="kw">elif</span> op <span class="kw">in</span> macros:                 <span class="cm"># 2. CHAMADA: expande</span>
+            formais, corpo = macros[op]
+            troca = <span class="fn">dict</span>(<span class="fn">zip</span>(formais, args))
+            <span class="kw">for</span> linha <span class="kw">in</span> corpo:
+                saida.append(substitui(linha, troca, unico()))
+            <span class="cm"># reprocessa a saida: o corpo pode conter outras chamadas</span>
+
+        <span class="kw">else</span>:
+            saida.append(linhas[i])
+        i += <span class="nu">1</span>
+    <span class="kw">return</span> saida</div>
+
+        <div class="card-grid three">
+          <div class="card">
+            <span class="tag red">Cuidado 1</span>
+            <h3>O <code>MEND</code> de quem?</h3>
+            <p>Com definição encaixada, o primeiro <code>MEND</code> não fecha a macro externa. É preciso contar aberturas e fechamentos, como se faz com parênteses.</p>
+          </div>
+          <div class="card">
+            <span class="tag red">Cuidado 2</span>
+            <h3>Expandir o expandido</h3>
+            <p>Chamada aninhada só funciona se a saída for reprocessada até estabilizar. Sem limite de voltas, uma macro recursiva sem parada trava o programa.</p>
+          </div>
+          <div class="card">
+            <span class="tag red">Cuidado 3</span>
+            <h3>Rótulos únicos</h3>
+            <p>Um contador global por expansão, com um prefixo que o usuário não consiga escrever, resolve a colisão de rótulos sem pedir nada a quem chama.</p>
+          </div>
+        </div>
+
+        <div class="callout">
+          <b>Onde isso entra no seu projeto:</b> macroprocessador e montador podem ser dois programas em sequência (a saída de um é a entrada do outro) ou um programa só, o <em>macroassemblador</em>, que expande e monta na mesma varredura. A versão em dois programas é mais fácil de testar — você consegue ler o fonte expandido — e é a que vale a pena escrever primeiro.
+        </div>
+      </section>
+
+      <!-- ============================================ -->
+      <section class="panel" id="montador4">
+        <div class="eyebrow">Aula 16 · 16/03</div>
+        <h2>Montadores IV — o montador que já expande</h2>
+        <p>A aula seguinte a macros é <em>Montadores IV (com macros)</em>: juntar as duas ferramentas num programa só, o <b>macroassemblador</b>. Vale saber comparar as duas arquiteturas, porque é a pergunta natural da prova.</p>
+
+        <div class="table-wrap">
+          <table class="ntable">
+            <thead><tr><th></th><th>Dois programas em sequência</th><th>Macroassemblador</th></tr></thead>
+            <tbody>
+              <tr class="hl"><td class="txt"><b>Como funciona</b></td><td class="txt">o macroprocessador lê o fonte e escreve um fonte expandido; o montador lê esse segundo fonte</td><td class="txt">uma varredura só reconhece macro e instrução, expandindo e montando ao mesmo tempo</td></tr>
+              <tr><td class="txt"><b>Vantagem</b></td><td class="txt">cada programa é simples e testável; dá para <b>ler</b> o fonte expandido, o que salva a depuração</td><td class="txt">uma passagem a menos sobre o texto; não gera arquivo intermediário</td></tr>
+              <tr><td class="txt"><b>Desvantagem</b></td><td class="txt">escreve e lê um arquivo intermediário</td><td class="txt">o contador de posição tem que andar durante a expansão — e macro que expande para número variável de linhas complica a 1<sup>a</sup> passagem</td></tr>
+              <tr><td class="txt"><b>Erro aparece</b></td><td class="txt">no fonte expandido, que você pode abrir</td><td class="txt">numa linha que não existe em arquivo nenhum</td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div class="callout trap">
+          <b>A dificuldade real do macroassemblador</b> é que a expansão muda o tamanho do código. Na primeira passagem, ao encontrar uma chamada de macro, o montador precisa saber <b>quantos bytes</b> aquela expansão vai gerar para continuar com o contador de posição certo — e a única forma segura de saber é expandir ali mesmo. Por isso macroassembladores costumam expandir na primeira passagem e guardar o texto expandido para a segunda. Se a prova perguntar "por que integrar macro e montagem não é trivial", é esta a resposta.
+        </div>
+
+        <div class="callout">
+          <b>Para o laboratório:</b> escreva os dois programas em sequência, não o integrado. Você ganha a capacidade de abrir o fonte expandido e ver exatamente o que o montador recebeu — que é a ferramenta de depuração mais útil que existe quando uma macro dá errado.
+        </div>
+      </section>
+
+      <a class="next-module" href="modulo-07.html">
+        <span>
+          <span class="nm-label">Próximo módulo</span>
+          <span class="nm-title">07 · Alto nível e compiladores</span>
+        </span>
+        <span class="nm-arrow">→</span>
+      </a>
+
+    </main>
+
+    <footer>
+      <div class="src-legend">
+        <span><i class="k-prof"></i> recorte da disciplina: reunião de apresentação</span>
+        <span><i class="k-ext"></i> sintaxe de macro, exemplos e código: escritos aqui, a conferir com a apostila do Prof. JJ e com o enunciado do laboratório</span>
+      </div>
+      <p class="foot-note">PCS3616 · Módulo 06 — Macros e Montadores IV</p>
+    </footer>
+
+  </div>
+</div>
+
+<script src="script.js"></script>
+</body>
+</html>

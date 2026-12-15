@@ -1,0 +1,405 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Módulo 03 · Simulação e máquinas virtuais — PCS3616</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="estilo.css">
+</head>
+<body>
+
+<div class="grid-overlay"></div>
+<div class="app-shell">
+
+  <aside class="sidebar">
+    <div class="brand"><a href="index.html">PCS 3616</a></div>
+    <div class="brand-sub">Sistemas de Programação<br>Escola Politécnica da USP<br>Prof. João José Neto (teoria)<br>Prof. Higor Amario de Souza (lab)</div>
+    <nav id="sidebarNav"></nav>
+  </aside>
+
+  <div class="content-col">
+
+    <nav class="topbar" id="top">
+      <div class="crumb-group">
+        <button class="menu-toggle" id="menuToggle" aria-label="Abrir/fechar menu" aria-expanded="true">
+          <span></span><span></span><span></span>
+        </button>
+        <span class="crumb">Módulo 03 · Simulação e máquinas virtuais</span>
+      </div>
+      <div class="tabs">
+        <a href="#ideia">A ideia</a>
+        <a href="#eventos">Guiada por eventos</a>
+        <a href="#laco">O laço</a>
+        <a href="#nomes">Simulador, emulador, VM</a>
+        <a href="#custo">O custo</a>
+        <a href="#traducao">Interpretar × traduzir</a>
+        <a href="#camadas">Camadas</a>
+        <a href="#seu">O seu simulador</a>
+      </div>
+    </nav>
+
+    <header class="hero solo">
+      <div class="hero-text">
+        <div class="eyebrow">Módulo 03 · rodar o que não existe</div>
+        <h1><span class="tone-a">Uma máquina é um laço.</span> <span class="tone-b">Se você consegue escrever o laço, você tem a máquina.</span></h1>
+        <p class="hero-sub">Nada obriga o ciclo de busca e execução a estar em silício. Escrito em Python, ele é um programa que lê uma palavra, separa quatro bits e executa um caso — e, do ponto de vista do programa de MVN que roda ali dentro, isso é indistinguível de uma máquina de verdade. O módulo junta os dois tópicos que a planilha põe aqui: a <b>técnica de simulação guiada por eventos</b>, que é como se modela um sistema em que várias coisas acontecem em tempos diferentes, e as <b>máquinas virtuais</b>, que é o que a MVN de vocês é.</p>
+        <p class="hero-sub" style="margin-top:-0.4rem"><b>Repare na posição deste módulo no cronograma:</b> ele vem <em>antes</em> dos montadores, logo na terceira semana. Não é acidente — você precisa de uma máquina que execute antes de ter o que testar o que o montador produz. O simulador é a primeira ferramenta da cadeia a ficar pronta.</p>
+        <div class="hero-meta">
+          <span><b>Aulas</b>5 a 8 · 21 e 26/01</span>
+          <span><b>Cai na</b>P1</span>
+          <span><b>Entrada</b>programa de uma máquina A</span>
+          <span><b>Executado por</b>uma máquina B</span>
+          <span><b>Custo típico</b>uma ordem de grandeza</span>
+        </div>
+      </div>
+    </header>
+
+    <main>
+
+      <!-- ============================================ -->
+      <section class="panel" id="ideia">
+        <div class="eyebrow">A ideia</div>
+        <h2>Interpretar é executar sem traduzir</h2>
+        <p>Há duas maneiras de rodar um programa escrito para uma máquina que você não tem:</p>
+
+        <div class="card-grid">
+          <div class="card">
+            <span class="tag">Traduzir</span>
+            <h3>Gerar código da sua máquina</h3>
+            <p>Converter o programa inteiro, uma vez, para instruções que a máquina real executa. Depois disso ele roda na velocidade nativa. É o que faz o compilador do módulo 07 — e, em escala pequena, o montador.</p>
+          </div>
+          <div class="card">
+            <span class="tag teal">Interpretar</span>
+            <h3>Fingir ser a máquina</h3>
+            <p>Escrever um programa que leia cada instrução e <em>faça o que ela manda</em>. Não existe tradução; existe um programa de alto nível simulando registradores e memória com variáveis e vetores.</p>
+          </div>
+        </div>
+
+        <div class="callout">
+          <b>Essa distinção organiza o curso inteiro.</b> Montador, macroprocessador, ligador e compilador <em>traduzem</em>: transformam representação. Interpretador e máquina virtual <em>executam</em>: dão vida a uma representação. Toda ferramenta da disciplina está de um lado ou do outro dessa linha, e saber de qual lado é o que você responde quando a prova pede para "caracterizar" um programa.
+        </div>
+      </section>
+
+      <!-- ============================================ -->
+      <section class="panel" id="eventos">
+        <div class="eyebrow">Aulas 5 e 8 · 21/01</div>
+        <h2>Técnica de simulação guiada por eventos</h2>
+        <p>Simular uma máquina inteira não é só executar instruções: é reproduzir um sistema em que <b>coisas de durações muito diferentes acontecem ao mesmo tempo</b>. A CPU executa uma instrução em microssegundos; a impressora leva milissegundos; o disco, mais ainda. Como é que um programa sequencial representa isso?</p>
+
+        <div class="card-grid">
+          <div class="card">
+            <span class="tag red">Abordagem ingênua</span>
+            <h3>Guiada pelo relógio</h3>
+            <p>Avança o tempo de uma unidade por vez e, a cada passo, pergunta a cada componente se ele tem algo a fazer. Simples de escrever e <b>desperdiçador</b>: se a impressora leva dez mil unidades de tempo, o laço roda dez mil vezes para nada acontecer.</p>
+          </div>
+          <div class="card">
+            <span class="tag teal">Abordagem guiada por eventos</span>
+            <h3>Saltar para o próximo acontecimento</h3>
+            <p>Mantém uma <b>lista de eventos futuros ordenada por tempo</b>. O relógio não anda: ele <em>pula</em> direto para o instante do próximo evento. Entre dois eventos, por definição, nada acontece — então não há nada a simular ali.</p>
+          </div>
+        </div>
+
+        <h3 style="margin-top:1.8rem">As três peças</h3>
+        <div class="solve-step">
+          <span class="step-num">1</span>
+          <div class="step-body">
+            <span class="step-title">O relógio virtual</span>
+            <p>Uma variável com o tempo simulado. Não tem relação nenhuma com o tempo real: a simulação pode rodar mais rápido ou mais devagar que o sistema simulado.</p>
+          </div>
+        </div>
+        <div class="solve-step">
+          <span class="step-num">2</span>
+          <div class="step-body">
+            <span class="step-title">A lista de eventos futuros</span>
+            <p>Cada evento é um par <code>(instante, o que fazer)</code>. A lista fica ordenada por instante — na prática, uma fila de prioridade. É a estrutura central da técnica, e a escolha dela é o que define o desempenho da simulação.</p>
+          </div>
+        </div>
+        <div class="solve-step">
+          <span class="step-num">3</span>
+          <div class="step-body">
+            <span class="step-title">Os tratadores</span>
+            <p>O código que executa quando um evento chega a sua vez. Um tratador pode mudar o estado do sistema e, principalmente, <b>agendar novos eventos</b> — é assim que a simulação se alimenta e continua.</p>
+          </div>
+        </div>
+
+        <div class="pyblock"><span class="cm"># o laco de simulacao guiada por eventos, inteiro</span>
+<span class="kw">import</span> heapq
+
+relogio = <span class="nu">0</span>
+futuros = []                              <span class="cm"># fila de prioridade por instante</span>
+seq     = <span class="nu">0</span>                       <span class="cm"># contador de desempate</span>
+
+<span class="kw">def</span> <span class="fn">agenda</span>(daqui_a, tratador, dado=<span class="kw">None</span>):
+    <span class="kw">global</span> seq
+    seq += <span class="nu">1</span>                             <span class="cm"># desempata eventos do MESMO instante</span>
+    heapq.heappush(futuros, (relogio + daqui_a, seq, tratador, dado))
+
+<span class="kw">def</span> <span class="fn">simula</span>(ate):
+    <span class="kw">global</span> relogio
+    <span class="kw">while</span> futuros:
+        instante, _, tratador, dado = heapq.heappop(futuros)
+        <span class="kw">if</span> instante &gt; ate: <span class="kw">break</span>
+        relogio = instante                <span class="cm"># o relogio SALTA para o evento</span>
+        tratador(dado)                    <span class="cm"># que por sua vez pode agendar mais</span></div>
+
+        <div class="callout">
+          <b>Repare no que o laço não tem:</b> nenhum <code>relogio += 1</code>. O tempo não é percorrido, é <em>visitado</em> nos instantes em que importa. Essa é a definição operacional de "guiada por eventos", e é a resposta curta se a prova pedir a diferença para a simulação guiada pelo relógio.
+        </div>
+
+        <h3 style="margin-top:1.8rem">Aplicada à MVN</h3>
+        <p>Com a técnica no lugar, o simulador deixa de ser só um laço de instruções e passa a modelar a máquina com periféricos:</p>
+
+        <div class="pyblock"><span class="cm"># cada instrucao custa tempo; a E/S custa MUITO mais</span>
+CUSTO = {<span class="st">'LD'</span>: <span class="nu">2</span>, <span class="st">'MM'</span>: <span class="nu">2</span>, <span class="st">'+'</span>: <span class="nu">3</span>, <span class="st">'*'</span>: <span class="nu">8</span>, <span class="st">'JP'</span>: <span class="nu">1</span>}
+CUSTO_IMPRESSORA = <span class="nu">5000</span>
+
+<span class="kw">def</span> <span class="fn">executa_PD</span>(valor):
+    <span class="cm"># a instrucao termina agora, mas o dispositivo so fica livre depois</span>
+    impressora.ocupada = <span class="kw">True</span>
+    agenda(CUSTO_IMPRESSORA, fim_da_impressao, valor)
+
+<span class="kw">def</span> <span class="fn">fim_da_impressao</span>(valor):
+    impressora.ocupada = <span class="kw">False</span>
+    <span class="fn">print</span>(<span class="st">'t=%d saiu %04X'</span> % (relogio, valor))</div>
+
+        <div class="card-grid three">
+          <div class="card">
+            <span class="tag">O que isso permite medir</span>
+            <h3>Tempo de execução</h3>
+            <p>Com um custo por instrução, o simulador responde "quanto tempo este programa leva", e não só "qual o resultado". É o que transforma o simulador em ferramenta de análise.</p>
+          </div>
+          <div class="card">
+            <span class="tag">O que isso permite modelar</span>
+            <h3>Concorrência sem concorrência</h3>
+            <p>CPU e periférico "ao mesmo tempo" num programa sequencial — sem <em>threads</em>, sem paralelismo real. A ordem é dada pela lista de eventos, e é perfeitamente determinística.</p>
+          </div>
+          <div class="card">
+            <span class="tag teal">A ponte para o módulo 08</span>
+            <h3>Interrupção</h3>
+            <p>"O dispositivo avisa quando terminar" é exatamente um evento agendado cujo tratador desvia o CI. A simulação guiada por eventos é o jeito natural de modelar interrupção numa máquina que não a tem.</p>
+          </div>
+        </div>
+
+        <div class="callout trap">
+          <b>Os três erros clássicos da técnica:</b> (1) <b>agendar um evento no passado</b> — <code>relogio + daqui_a</code> com <code>daqui_a</code> negativo quebra a ordem e produz resultados impossíveis; (2) <b>empate não resolvido</b> — dois eventos no mesmo instante executam em ordem arbitrária e a simulação deixa de ser reproduzível, daí o contador de sequência no código acima; (3) <b>tratador que agenda para o mesmo instante</b> em que está rodando, criando um laço infinito sem o relógio nunca avançar.
+        </div>
+
+        <div class="callout warn">
+          <b>Curiosidade da planilha:</b> este tópico aparece como "aulas 5, 8" em 21/01, enquanto máquinas virtuais aparece como "aulas 6, 7" em 26/01 — ou seja, a numeração das aulas não segue a ordem das datas. Pela data, simulação vem primeiro. Vale perguntar ao Prof. JJ se a numeração significa que o assunto é retomado depois, ou se é só uma herança da planilha do ano anterior.
+        </div>
+      </section>
+
+      <!-- ============================================ -->
+      <section class="panel" id="laco">
+        <div class="eyebrow">O coração</div>
+        <h2>O laço de interpretação</h2>
+        <p>É o mesmo ciclo do módulo 01, agora em software. Três estados, um laço, um despacho por código de operação.</p>
+
+        <div class="pyblock"><span class="kw">class</span> <span class="fn">MVN</span>:
+    <span class="kw">def</span> <span class="fn">__init__</span>(self):
+        self.mem = <span class="fn">bytearray</span>(<span class="nu">4096</span>)   <span class="cm"># o "hardware" e um vetor</span>
+        self.ci  = <span class="nu">0</span>                   <span class="cm"># registradores sao variaveis</span>
+        self.ac  = <span class="nu">0</span>
+        self.parou = <span class="kw">False</span>
+
+    <span class="kw">def</span> <span class="fn">palavra</span>(self, end):          <span class="cm"># 2 bytes, big-endian</span>
+        <span class="kw">return</span> self.mem[end] &lt;&lt; <span class="nu">8</span> | self.mem[end + <span class="nu">1</span>]
+
+    <span class="kw">def</span> <span class="fn">escreve</span>(self, end, val):
+        self.mem[end]     = (val &gt;&gt; <span class="nu">8</span>) &amp; <span class="nu">0xFF</span>
+        self.mem[end + <span class="nu">1</span>] = val &amp; <span class="nu">0xFF</span>
+
+    <span class="kw">def</span> <span class="fn">passo</span>(self):
+        instr = self.palavra(self.ci)
+        self.ci = (self.ci + <span class="nu">2</span>) &amp; <span class="nu">0xFFF</span>      <span class="cm"># incrementa ANTES</span>
+        cod, end = instr &gt;&gt; <span class="nu">12</span>, instr &amp; <span class="nu">0xFFF</span>
+
+        <span class="kw">if</span>   cod == <span class="nu">0x0</span>: self.ci = end
+        <span class="kw">elif</span> cod == <span class="nu">0x1</span>: self.ci = end <span class="kw">if</span> self.ac == <span class="nu">0</span> <span class="kw">else</span> self.ci
+        <span class="kw">elif</span> cod == <span class="nu">0x2</span>: self.ci = end <span class="kw">if</span> self.ac &amp; <span class="nu">0x8000</span> <span class="kw">else</span> self.ci
+        <span class="kw">elif</span> cod == <span class="nu">0x3</span>: self.ac = end
+        <span class="kw">elif</span> cod == <span class="nu">0x4</span>: self.ac = (self.ac + self.palavra(end)) &amp; <span class="nu">0xFFFF</span>
+        <span class="kw">elif</span> cod == <span class="nu">0x8</span>: self.ac = self.palavra(end)
+        <span class="kw">elif</span> cod == <span class="nu">0x9</span>: self.escreve(end, self.ac)
+        <span class="kw">elif</span> cod == <span class="nu">0xC</span>: self.parou = <span class="kw">True</span>
+        <span class="cm"># ... os demais codigos</span>
+
+    <span class="kw">def</span> <span class="fn">roda</span>(self):
+        <span class="kw">while</span> <span class="kw">not</span> self.parou:
+            self.passo()</div>
+
+        <div class="callout">
+          <b>Três decisões de projeto que o enunciado precisa fixar</b> e que mudam o resultado de qualquer teste: (1) a ordem dos bytes na palavra — <em>big-endian</em> acima; (2) como o acumulador representa negativos — complemento de dois em 16 bits, com <code>&amp; 0xFFFF</code> em toda operação; (3) o que acontece em divisão por zero e em transbordo. Dois simuladores que discordem em qualquer um dos três dão respostas diferentes para o mesmo programa.
+        </div>
+
+        <div class="callout trap">
+          <b>O bug que todo mundo escreve uma vez:</b> incrementar o CI <em>depois</em> de executar. Funciona para instruções aritméticas e quebra em todos os desvios — o <code>JP</code> ajusta o CI e, logo em seguida, o incremento o joga dois bytes à frente do alvo. O sintoma é um programa que pula a primeira instrução de cada laço.
+        </div>
+      </section>
+
+      <!-- ============================================ -->
+      <section class="panel" id="nomes">
+        <div class="eyebrow">Vocabulário</div>
+        <h2>Simulador, emulador, máquina virtual, interpretador</h2>
+        <p>Quatro palavras para coisas próximas, e a prova pode pedir a distinção. Esta é a leitura usual:</p>
+
+        <div class="table-wrap">
+          <table class="ntable">
+            <thead>
+              <tr><th>Termo</th><th>Ênfase</th><th>Pergunta que ele responde</th></tr>
+            </thead>
+            <tbody>
+              <tr class="hl"><td class="txt"><b>Interpretador</b></td><td class="txt">o mecanismo: ler e executar instrução a instrução</td><td class="txt">"como este programa roda?"</td></tr>
+              <tr><td class="txt"><b>Simulador</b></td><td class="txt">reproduzir o <em>comportamento</em>, para estudo e depuração</td><td class="txt">"o que esta máquina faria?"</td></tr>
+              <tr><td class="txt"><b>Emulador</b></td><td class="txt">reproduzir com fidelidade suficiente para rodar software real</td><td class="txt">"este programa roda aqui sem modificação?"</td></tr>
+              <tr class="hl"><td class="txt"><b>Máquina virtual</b></td><td class="txt">a máquina abstrata como <em>alvo de projeto</em>, não cópia de uma real</td><td class="txt">"para que máquina eu compilo?"</td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div class="callout">
+          <b>A MVN é os dois últimos ao mesmo tempo, e é por isso que ela é boa didática.</b> Como máquina virtual, ela foi projetada para ser simples de explicar — ninguém a construiu em hardware. Como simulador, o programa que vocês escrevem permite observar registrador por registrador, o que máquina real nenhuma deixa fazer com essa comodidade.
+        </div>
+      </section>
+
+      <!-- ============================================ -->
+      <section class="panel" id="custo">
+        <div class="eyebrow">O preço</div>
+        <h2>Por que interpretar é lento</h2>
+        <p>Cada instrução da máquina simulada custa <b>várias</b> instruções da máquina real: buscar a palavra, separar os campos, desviar para o caso certo, executar, atualizar o estado. A conta típica é de uma ordem de grandeza — dez a cem instruções reais por instrução simulada.</p>
+
+        <div class="card-grid three">
+          <div class="card">
+            <span class="tag red">Onde vai o tempo</span>
+            <h3>O despacho</h3>
+            <p>A cadeia de <code>if</code>/<code>elif</code> testa códigos de operação um a um. Uma tabela de funções indexada pelo código troca N testes por um acesso — a primeira otimização óbvia.</p>
+          </div>
+          <div class="card">
+            <span class="tag amber">Onde vai o tempo</span>
+            <h3>A decodificação repetida</h3>
+            <p>Uma instrução dentro de um laço é decodificada a cada volta, sempre com o mesmo resultado. Guardar a forma já decodificada é a ideia que leva a bytecode e, adiante, a compilação em tempo de execução.</p>
+          </div>
+          <div class="card">
+            <span class="tag teal">O que se ganha</span>
+            <h3>Observabilidade</h3>
+            <p>Em troca da lentidão: parar em qualquer instrução, inspecionar toda a memória, contar execuções, desfazer. É o que torna o simulador uma ferramenta de ensino e de depuração.</p>
+          </div>
+        </div>
+
+        <div class="callout">
+          <b>Resposta curta para "por que usar interpretação, então?":</b> portabilidade e simplicidade. Um interpretador escrito em linguagem portável roda a mesma máquina virtual em qualquer lugar, sem gerar código nativo para arquitetura nenhuma. O custo é tempo de execução; o ganho é não precisar de um gerador de código por arquitetura — que é, por sinal, a parte mais cara de um compilador.
+        </div>
+      </section>
+
+      <!-- ============================================ -->
+      <section class="panel" id="traducao">
+        <div class="eyebrow">O espectro</div>
+        <h2>Entre interpretar e compilar há um caminho inteiro</h2>
+        <p>Os dois extremos são caricaturas. Na prática, os sistemas reais se distribuem num espectro, e a disciplina dá o vocabulário para posicioná-los.</p>
+
+        <div class="timeline">
+          <div class="tl-row">
+            <span class="tl-date">puro</span>
+            <span class="tl-what"><b>Interpretação do texto fonte</b> — lê, analisa e executa cada linha, toda vez. Simples e muito lento; nada é reaproveitado entre duas execuções da mesma linha.</span>
+            <span class="tl-tag">+ simples</span>
+          </div>
+          <div class="tl-row">
+            <span class="tl-date">meio</span>
+            <span class="tl-what"><b>Bytecode</b> — um tradutor converte o fonte para uma representação intermediária compacta e já decodificada; o interpretador roda essa representação. Paga a análise uma vez só.</span>
+            <span class="tl-tag">comum</span>
+          </div>
+          <div class="tl-row">
+            <span class="tl-date">meio</span>
+            <span class="tl-what"><b>Compilação em tempo de execução</b> — o trecho mais executado é traduzido para código nativo enquanto o programa roda. Combina portabilidade com velocidade, ao custo de muita complexidade.</span>
+            <span class="tl-tag">híbrido</span>
+          </div>
+          <div class="tl-row">
+            <span class="tl-date">puro</span>
+            <span class="tl-what"><b>Compilação antecipada</b> — tudo traduzido antes de executar. Velocidade máxima, um gerador de código por arquitetura, nenhuma flexibilidade em tempo de execução.</span>
+            <span class="tl-tag">+ rápido</span>
+          </div>
+        </div>
+
+        <div class="callout">
+          <b>Onde a MVN cai:</b> no primeiro degrau, deliberadamente. O simulador interpreta a palavra de 16 bits diretamente — que já é, ela própria, uma espécie de bytecode, porque o montador fez a análise antes. Se você quiser ver o segundo degrau sem sair do curso, basta decodificar cada palavra uma vez ao carregar e guardar a tupla <code>(função, endereço)</code> num vetor paralelo.
+        </div>
+      </section>
+
+      <!-- ============================================ -->
+      <section class="panel" id="camadas">
+        <div class="eyebrow">Recursão de camadas</div>
+        <h2>Máquina virtual rodando máquina virtual</h2>
+        <p>Nada impede que o interpretador da MVN rode dentro de outro interpretador. Python, que é a linguagem usual do laboratório, já é executado por uma máquina virtual — então a sua MVN é uma máquina virtual sobre uma máquina virtual sobre o processador real.</p>
+
+        <div class="asmblock"><span class="cm">; as camadas, de cima para baixo</span>
+
+   programa em linguagem de montagem da MVN
+   ────────────────────────────────────────
+   <span class="op">simulador da MVN</span>  <span class="cm">(escrito por você, em Python)</span>
+   ────────────────────────────────────────
+   <span class="op">máquina virtual do Python</span>  <span class="cm">(interpreta bytecode)</span>
+   ────────────────────────────────────────
+   <span class="op">sistema operacional</span>  <span class="cm">(módulo 08)</span>
+   ────────────────────────────────────────
+   <span class="op">processador real</span></div>
+
+        <div class="callout">
+          <b>O argumento que isso sustenta:</b> "máquina" não é uma categoria física, é um <em>contrato</em> — um repertório de instruções e um modelo de estado. Qualquer coisa capaz de honrar o contrato é a máquina, esteja em silício ou em software. Essa é a ideia que o módulo 08 vai levar ao limite, quando o sistema operacional oferecer a cada programa a ilusão de ter a máquina inteira só para si.
+        </div>
+      </section>
+
+      <!-- ============================================ -->
+      <section class="panel" id="seu">
+        <div class="eyebrow">Na prática</div>
+        <h2>Como testar o seu simulador sem enlouquecer</h2>
+        <p>Simulador é o tipo de programa que parece funcionar e está errado em dois casos de borda. Três hábitos resolvem a maior parte:</p>
+
+        <div class="card-grid three">
+          <div class="card">
+            <span class="tag teal">1</span>
+            <h3>Um programa-teste por instrução</h3>
+            <p>Três ou quatro linhas que exercitam uma instrução só, com resultado conhecido de antemão. Dezesseis programinhas valem mais que um programa grande.</p>
+          </div>
+          <div class="card">
+            <span class="tag teal">2</span>
+            <h3>Comparar com a montagem à mão</h3>
+            <p>Monte um fonte no papel, carregue os bytes direto no simulador e confira o estado final. Isso testa o simulador <em>sem</em> depender do seu montador, e separa os dois bugs.</p>
+          </div>
+          <div class="card">
+            <span class="tag teal">3</span>
+            <h3>Um limite de passos</h3>
+            <p>Pare o laço depois de, digamos, cem mil instruções e reporte. Sem isso, o primeiro erro de desvio trava o processo e você perde a saída de depuração.</p>
+          </div>
+        </div>
+
+        <div class="callout">
+          <b>Volte ao simulador da página inicial</b> e rode o programa passo a passo com este módulo em mente: o que está acontecendo ali é exatamente o laço de <code>passo()</code> acima, com o estado desenhado na tela. A célula laranja é <code>self.ci</code>; a verde é o endereço que o caso da vez tocou.
+        </div>
+      </section>
+
+      <a class="next-module" href="modulo-04.html">
+        <span>
+          <span class="nm-label">Próximo módulo</span>
+          <span class="nm-title">04 · Montadores I e II</span>
+        </span>
+        <span class="nm-arrow">→</span>
+      </a>
+
+    </main>
+
+    <footer>
+      <div class="src-legend">
+        <span><i class="k-prof"></i> recorte da disciplina (máquinas virtuais): reunião de apresentação</span>
+        <span><i class="k-ext"></i> implementação, comparações e exemplos: escritos aqui, a conferir com a apostila do Prof. JJ</span>
+      </div>
+      <p class="foot-note">PCS3616 · Módulo 03 — Simulação e máquinas virtuais</p>
+    </footer>
+
+  </div>
+</div>
+
+<script src="script.js"></script>
+</body>
+</html>

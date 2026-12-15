@@ -1,0 +1,337 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Módulo 02 · Linguagem simbólica absoluta — PCS3616</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="estilo.css">
+</head>
+<body>
+
+<div class="grid-overlay"></div>
+<div class="app-shell">
+
+  <aside class="sidebar">
+    <div class="brand"><a href="index.html">PCS 3616</a></div>
+    <div class="brand-sub">Sistemas de Programação<br>Escola Politécnica da USP<br>Prof. João José Neto (teoria)<br>Prof. Higor Amario de Souza (lab)</div>
+    <nav id="sidebarNav"></nav>
+  </aside>
+
+  <div class="content-col">
+
+    <nav class="topbar" id="top">
+      <div class="crumb-group">
+        <button class="menu-toggle" id="menuToggle" aria-label="Abrir/fechar menu" aria-expanded="true">
+          <span></span><span></span><span></span>
+        </button>
+        <span class="crumb">Módulo 02 · Linguagem simbólica absoluta</span>
+      </div>
+      <div class="tabs">
+        <a href="#porque">Por que existe</a>
+        <a href="#linha">O formato da linha</a>
+        <a href="#pseudo">Pseudo-instruções</a>
+        <a href="#idiomas">Os três idiomas</a>
+        <a href="#programa">Programa completo</a>
+        <a href="#subrotina">Sub-rotinas</a>
+        <a href="#erros">Erros clássicos</a>
+      </div>
+    </nav>
+
+    <header class="hero solo">
+      <div class="hero-text">
+        <div class="eyebrow">Módulo 02 · escrever para a máquina</div>
+        <h1><span class="tone-a">A linguagem de montagem não abstrai a máquina.</span> <span class="tone-b">Ela só troca números por nomes.</span></h1>
+        <p class="hero-sub">Uma linha em linguagem de montagem corresponde a <b>uma</b> instrução de máquina — a tradução é um para um. O que o montador faz por você é exatamente duas coisas: trocar mnemônicos por códigos de operação e trocar rótulos por endereços. Tudo o mais — decidir onde cada variável mora, percorrer uma tabela, voltar de uma sub-rotina — continua sendo problema seu. Este módulo é sobre os <em>idiomas</em> que a pobreza da MVN obriga a usar.</p>
+        <div class="hero-meta">
+          <span><b>Aulas</b>4 · 19/01</span>
+          <span><b>Cai na</b>P1</span>
+          <span><b>Tradução</b>1 linha → 1 instrução</span>
+          <span><b>Exceção</b>pseudo-instruções, que não viram código</span>
+          <span><b>Notação</b><code>/</code> antes de hexadecimal</span>
+        </div>
+      </div>
+    </header>
+
+    <main>
+
+      <!-- ============================================ -->
+      <section class="panel" id="porque">
+        <div class="eyebrow">Motivação</div>
+        <h2>O que seria programar sem ela</h2>
+        <p>Sem linguagem de montagem, você escreveria <code>/801E</code> e contaria endereços na mão. O problema não é a leitura — é a <b>manutenção</b>: inserir uma instrução no meio do programa desloca tudo que vem depois, e todo desvio que apontava para lá passa a apontar para o lugar errado.</p>
+
+        <div class="card-grid">
+          <div class="card">
+            <span class="tag red">Sem rótulos</span>
+            <h3>Toda edição quebra o programa</h3>
+            <p>Acrescentar uma linha no começo obriga a recalcular, à mão, cada endereço de desvio, cada endereço de variável e cada constante que guardava endereço. É o erro que o montador foi inventado para eliminar.</p>
+          </div>
+          <div class="card">
+            <span class="tag teal">Com rótulos</span>
+            <h3>O endereço vira consequência</h3>
+            <p>Você escreve <code>JP LACO</code>. Onde <code>LACO</code> está é problema do montador, recalculado a cada montagem. A sua fonte não muda quando o layout muda.</p>
+          </div>
+        </div>
+
+        <div class="callout warn">
+          <b>Por que o cronograma chama de "absoluta".</b> O nome da aula 4 é <em>programação em linguagem simbólica absoluta</em>, e o adjetivo não é decorativo: ele se opõe a <b>relocável</b>, que é a aula 11 (<a href="modulo-05.html">módulo 05</a>). Absoluta quer dizer que o programa é escrito e montado para endereços <b>definitivos</b> — o <code>@</code> fixa onde ele vai morar, e ele só roda ali. Tudo neste módulo pressupõe isso; quando a disciplina relaxar essa hipótese, aparecem relocação, ligação e carga.
+        </div>
+
+        <div class="callout">
+          <b>Essa é a ideia que o curso inteiro repete em escalas maiores:</b> o rótulo resolve dentro do módulo o que o <em>símbolo externo</em> (módulo 05) resolve entre módulos, e o que a <em>relocação</em> resolve entre endereço de montagem e endereço de carga. Três problemas, uma forma: adiar a decisão de endereço para o último momento possível.
+        </div>
+      </section>
+
+      <!-- ============================================ -->
+      <section class="panel" id="linha">
+        <div class="eyebrow">Sintaxe</div>
+        <h2>O formato da linha</h2>
+        <p>Quatro campos, três deles opcionais. O montador lê a linha campo a campo — e essa simplicidade é o que permite que a análise léxica dele caiba em poucas linhas de código (compare com o módulo 07, onde a entrada tem estrutura aninhada).</p>
+
+        <div class="asmblock"><span class="lb">RÓTULO</span>  <span class="op">OPERAÇÃO</span>  <span class="ar">OPERANDO</span>   <span class="cm">; comentário</span>
+<span class="cm">│       │         │           │</span>
+<span class="cm">│       │         │           └─ ignorado pelo montador</span>
+<span class="cm">│       │         └───────────── endereço, rótulo ou valor</span>
+<span class="cm">│       └─────────────────────── mnemônico ou pseudo-instrução</span>
+<span class="cm">└─────────────────────────────── opcional: dá nome a ESTE endereço</span></div>
+
+        <div class="table-wrap">
+          <table class="ntable">
+            <thead>
+              <tr><th>Campo</th><th>Obrigatório?</th><th>O que o montador faz com ele</th></tr>
+            </thead>
+            <tbody>
+              <tr class="hl"><td class="txt"><b>rótulo</b></td><td class="txt">não</td><td class="txt">na 1<sup>a</sup> passagem, grava na tabela de símbolos o par (nome, valor atual do contador de posição)</td></tr>
+              <tr><td class="txt"><b>operação</b></td><td class="txt">sim</td><td class="txt">consulta a tabela de mnemônicos; se for pseudo-instrução, executa uma ação em vez de gerar código</td></tr>
+              <tr><td class="txt"><b>operando</b></td><td class="txt">depende</td><td class="txt">na 2<sup>a</sup> passagem, resolve o símbolo para um número de 12 bits</td></tr>
+              <tr><td class="txt"><b>comentário</b></td><td class="txt">não</td><td class="txt">descarta</td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div class="callout warn">
+          <b>Notação numérica:</b> a barra <code>/</code> marca hexadecimal — <code>/10</code> é dezesseis, <code>10</code> é dez. Em programa de MVN quase tudo é escrito em hexadecimal porque endereços são hexadecimais; misturar as duas bases na mesma linha é fonte garantida de erro. Confirme na primeira aula de laboratório qual é a convenção aceita pelo montador que vocês vão usar.
+        </div>
+      </section>
+
+      <!-- ============================================ -->
+      <section class="panel" id="pseudo">
+        <div class="eyebrow">O que não vira código</div>
+        <h2>As pseudo-instruções</h2>
+        <p>Uma pseudo-instrução é uma <b>ordem para o montador</b>, não para a máquina. Ela não ocupa posição de memória com código executável — ou não ocupa nada, ou ocupa espaço de dado. Saber distinguir as duas coisas é o que faz você entender a 1<sup>a</sup> passagem do módulo 04.</p>
+
+        <div class="table-wrap">
+          <table class="ntable">
+            <thead>
+              <tr><th>Símbolo</th><th>Nome</th><th>Ordem dada ao montador</th><th>Ocupa memória?</th></tr>
+            </thead>
+            <tbody>
+              <tr class="hl"><td class="txt"><b>@</b></td><td class="txt">origem</td><td class="txt">"a partir daqui, monte no endereço X" — ajusta o contador de posição</td><td class="txt">não</td></tr>
+              <tr><td class="txt"><b>#</b></td><td class="txt">fim</td><td class="txt">"acabou o texto fonte"; o operando diz por onde a execução começa</td><td class="txt">não</td></tr>
+              <tr class="hl"><td class="txt"><b>$</b></td><td class="txt">reserva de área</td><td class="txt">"pule X posições" — reserva espaço sem definir conteúdo</td><td class="txt">sim</td></tr>
+              <tr class="hl"><td class="txt"><b>K</b></td><td class="txt">constante</td><td class="txt">"grave este valor aqui"</td><td class="txt">sim</td></tr>
+              <tr><td class="txt"><b>&gt;</b></td><td class="txt">definição</td><td class="txt">"este símbolo, definido aqui, pode ser usado por outros módulos"</td><td class="txt">não</td></tr>
+              <tr><td class="txt"><b>&lt;</b></td><td class="txt">uso externo</td><td class="txt">"este símbolo é usado aqui, mas definido em outro módulo"</td><td class="txt">não</td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div class="callout">
+          <b>As duas últimas são a ponte para o módulo 05.</b> <code>&gt;</code> e <code>&lt;</code> não fazem nada de útil num programa que roda sozinho — elas só ganham sentido quando existe um <em>ligador</em> para casar a definição de um módulo com o uso de outro. Guarde-as; elas voltam.
+        </div>
+
+        <div class="callout warn">
+          <b>Verifique os símbolos exatos na apostila.</b> O conjunto acima é o usado nas descrições clássicas da MVN, mas a grafia das pseudo-instruções e o formato do operando variam entre versões. O montador que o laboratório adotar é a autoridade final — e se o EP for escrever o montador, a autoridade é o enunciado.
+        </div>
+      </section>
+
+      <!-- ============================================ -->
+      <section class="panel" id="idiomas">
+        <div class="eyebrow">Padrões</div>
+        <h2>Os três idiomas que a MVN obriga</h2>
+        <p>Programar numa máquina de um acumulador e sem índice não é "igual, só mais chato". Existem três padrões que você vai repetir em todo exercício — vale aprendê-los como fôrmas prontas.</p>
+
+        <h3 style="margin-top:1.6rem">1 · Contar para baixo, testando com JZ</h3>
+        <p>A MVN tem <code>JZ</code> e <code>JN</code>, mas não tem "desvie se for maior que". Comparar dois valores significa <b>subtrair e olhar o sinal</b>, e contar laços significa decrementar até zero.</p>
+
+        <div class="asmblock"><span class="cm">; repetir N vezes: decrementa um contador até ele zerar</span>
+        <span class="op">LV</span>  <span class="ar">/00A</span>      <span class="cm">; AC = 10</span>
+        <span class="op">MM</span>  <span class="ar">CONT</span>
+<span class="lb">LACO</span>    <span class="cm">; ... corpo do laço ...</span>
+        <span class="op">LD</span>  <span class="ar">CONT</span>
+        <span class="op">-</span>   <span class="ar">UM</span>       <span class="cm">; AC = CONT - 1</span>
+        <span class="op">MM</span>  <span class="ar">CONT</span>
+        <span class="op">JZ</span>  <span class="ar">FIM</span>      <span class="cm">; zerou? sai</span>
+        <span class="op">JP</span>  <span class="ar">LACO</span>
+<span class="lb">FIM</span>     <span class="cm">; ...</span>
+<span class="lb">CONT</span>    <span class="ps">K</span>   <span class="hx">/0000</span>
+<span class="lb">UM</span>      <span class="ps">K</span>   <span class="hx">/0001</span></div>
+
+        <h3 style="margin-top:1.8rem">2 · Percorrer tabela modificando a própria instrução</h3>
+        <p>Sem registrador de índice, a única forma de fazer uma instrução apontar para endereços diferentes a cada volta é <b>reescrever o campo de endereço dela</b>. Como ela está na memória como qualquer outro dado, basta carregá-la, somar 2 e gravá-la de volta.</p>
+
+        <div class="asmblock"><span class="cm">; o laço do simulador da página inicial, linha a linha</span>
+<span class="lb">LACO</span>    <span class="op">LD</span>  <span class="ar">DADO</span>     <span class="cm">; esta linha é o alvo da modificação</span>
+        <span class="op">JZ</span>  <span class="ar">FIM</span>      <span class="cm">; sentinela zero encerra</span>
+        <span class="op">+</span>   <span class="ar">SOMA</span>
+        <span class="op">MM</span>  <span class="ar">SOMA</span>
+        <span class="op">LD</span>  <span class="ar">LACO</span>     <span class="cm">; carrega a PRÓPRIA instrução LD DADO</span>
+        <span class="op">+</span>   <span class="ar">DOIS</span>     <span class="cm">; /801E + 2 = /8020 -> aponta para o próximo</span>
+        <span class="op">MM</span>  <span class="ar">LACO</span>     <span class="cm">; grava de volta: o laço mudou de alvo</span>
+        <span class="op">JP</span>  <span class="ar">LACO</span></div>
+
+        <div class="callout">
+          <b>Por que somar 2 à instrução inteira funciona:</b> o campo de endereço ocupa os 12 bits baixos, e somar 2 só mexe neles enquanto não houver transporte para o bit 12 — o que só aconteceria passando de <code>/FFF</code>. O código de operação, nos 4 bits altos, fica intacto. É um truque que depende do formato da instrução, e a prova pode perguntar exatamente isso: "em que condição esta soma corromperia o código de operação?".
+        </div>
+
+        <div class="callout trap">
+          <b>O preço da automodificação:</b> o programa não pode ser executado duas vezes sem ser recarregado, porque ficou com o laço apontando para o fim da tabela. Se o exercício pedir um programa que possa ser chamado de novo, você precisa <b>restaurar</b> a instrução original antes de sair — guarde uma cópia com <code>K</code> e recoloque-a no fim.
+        </div>
+
+        <h3 style="margin-top:1.8rem">3 · Salvar o acumulador o tempo todo</h3>
+        <p>Com um único registrador, qualquer coisa que você queira guardar "por um instante" vai para a memória. O idioma é <code>MM TEMP</code> … <code>LD TEMP</code>, e ele aparece em toda expressão com mais de dois termos.</p>
+
+        <div class="asmblock"><span class="cm">; calcular  (A + B) * (C + D)  com um acumulador só</span>
+        <span class="op">LD</span>  <span class="ar">A</span>
+        <span class="op">+</span>   <span class="ar">B</span>
+        <span class="op">MM</span>  <span class="ar">TEMP</span>     <span class="cm">; guarda o primeiro parêntese</span>
+        <span class="op">LD</span>  <span class="ar">C</span>
+        <span class="op">+</span>   <span class="ar">D</span>
+        <span class="op">*</span>   <span class="ar">TEMP</span>     <span class="cm">; AC = (C+D) * (A+B)</span></div>
+
+        <div class="callout">
+          <b>Guarde este exemplo para o módulo 07.</b> Gerar código para <code>(A+B)*(C+D)</code> é precisamente o que um compilador faz ao percorrer uma árvore de expressão — e a decisão de "qual sub-árvore avaliar primeiro para gastar menos temporários" é um problema clássico de geração de código. Você acabou de resolvê-lo à mão.
+        </div>
+      </section>
+
+      <!-- ============================================ -->
+      <section class="panel" id="programa">
+        <div class="eyebrow">Inteiro</div>
+        <h2>Um programa completo, do <code>@</code> ao <code>#</code></h2>
+        <p>Este é o programa que roda no simulador da página inicial, agora em fonte. Repare na estrutura: origem, código, área de dados, fim. É o esqueleto de todo exercício da disciplina.</p>
+
+        <div class="asmblock">        <span class="ps">@</span>   <span class="hx">/000</span>          <span class="cm">; monte a partir do endereço /000</span>
+
+<span class="lb">INICIO</span>  <span class="op">LV</span>  <span class="ar">/000</span>          <span class="cm">; AC = 0</span>
+        <span class="op">MM</span>  <span class="ar">SOMA</span>          <span class="cm">; zera o total</span>
+<span class="lb">LACO</span>    <span class="op">LD</span>  <span class="ar">DADO</span>          <span class="cm">; pega o elemento da vez</span>
+        <span class="op">JZ</span>  <span class="ar">FIM</span>           <span class="cm">; zero = fim da tabela</span>
+        <span class="op">+</span>   <span class="ar">SOMA</span>
+        <span class="op">MM</span>  <span class="ar">SOMA</span>
+        <span class="op">LD</span>  <span class="ar">LACO</span>          <span class="cm">; avança o ponteiro embutido</span>
+        <span class="op">+</span>   <span class="ar">DOIS</span>
+        <span class="op">MM</span>  <span class="ar">LACO</span>
+        <span class="op">JP</span>  <span class="ar">LACO</span>
+<span class="lb">FIM</span>     <span class="op">LD</span>  <span class="ar">SOMA</span>
+        <span class="op">PD</span>  <span class="ar">/000</span>          <span class="cm">; imprime o total</span>
+        <span class="op">HM</span>  <span class="ar">/000</span>          <span class="cm">; para</span>
+
+<span class="lb">SOMA</span>    <span class="ps">K</span>   <span class="hx">/0000</span>         <span class="cm">; variável: acumulador do total</span>
+<span class="lb">DOIS</span>    <span class="ps">K</span>   <span class="hx">/0002</span>         <span class="cm">; constante: o passo da tabela</span>
+<span class="lb">DADO</span>    <span class="ps">K</span>   <span class="hx">/0003</span>         <span class="cm">; tabela</span>
+        <span class="ps">K</span>   <span class="hx">/0005</span>
+        <span class="ps">K</span>   <span class="hx">/0007</span>
+        <span class="ps">K</span>   <span class="hx">/0000</span>         <span class="cm">; sentinela</span>
+
+        <span class="ps">#</span>   <span class="ar">INICIO</span>        <span class="cm">; fim do fonte; execução começa em INICIO</span></div>
+
+        <div class="card-grid three">
+          <div class="card">
+            <span class="tag">Observe</span>
+            <h3>Constantes têm nome</h3>
+            <p><code>DOIS K /0002</code> existe porque não há operando imediato para <code>+</code>. Somar 2 exige um 2 guardado em algum lugar. Toda constante usada em aritmética vira uma posição de memória.</p>
+          </div>
+          <div class="card">
+            <span class="tag">Observe</span>
+            <h3>Dados no fim</h3>
+            <p>A área de dados vem depois do <code>HM</code>, nunca no meio do código — senão o CI passaria por cima dela e tentaria executar um <code>/0003</code> (que é <code>JP /003</code>, aliás).</p>
+          </div>
+          <div class="card">
+            <span class="tag">Observe</span>
+            <h3>O <code>#</code> aponta a entrada</h3>
+            <p>O operando do <code>#</code> é o endereço de início de execução — informação que vai no módulo objeto e que o <b>carregador</b> usa para saber onde pôr o CI. É o primeiro fio do módulo 05.</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- ============================================ -->
+      <section class="panel" id="subrotina">
+        <div class="eyebrow">Modularidade</div>
+        <h2>Sub-rotinas: chamar é fácil, voltar é que é o problema</h2>
+        <p>Desviar para o começo de um trecho é trivial — é um <code>JP</code>. O problema é o retorno: a sub-rotina precisa saber <em>de onde</em> foi chamada, e esse endereço muda a cada chamada. É para isso que existem <code>SC</code> e <code>RS</code>.</p>
+
+        <div class="card-grid">
+          <div class="card">
+            <span class="tag">Chamada</span>
+            <h3><code>SC</code> guarda o retorno</h3>
+            <p>A instrução de chamada precisa salvar o valor atual do CI em algum lugar combinado antes de desviar. Em máquinas sem pilha, o lugar combinado costuma ser <b>uma posição fixa associada à própria sub-rotina</b>.</p>
+          </div>
+          <div class="card">
+            <span class="tag">Retorno</span>
+            <h3><code>RS</code> usa o que foi guardado</h3>
+            <p>O retorno lê esse endereço salvo e o põe de volta em CI. É um desvio indireto disfarçado — e, nas implementações clássicas, feito por automodificação da própria instrução de retorno.</p>
+          </div>
+        </div>
+
+        <div class="callout trap">
+          <b>A consequência que cai em prova:</b> se o endereço de retorno mora num lugar fixo por sub-rotina, então uma sub-rotina <b>não pode chamar a si mesma</b> — a segunda chamada sobrescreveria o retorno da primeira, e o programa voltaria para o lugar errado, em laço infinito. <b>Recursão exige pilha</b>, e a MVN não tem. Saber enunciar isso, e dizer o que seria preciso acrescentar (uma pilha em memória, gerida pelo programa), é uma resposta de teoria completa.
+        </div>
+
+        <div class="callout warn">
+          <b>Confirme o mecanismo exato de <code>SC</code>/<code>RS</code> na apostila</b> antes de implementar qualquer coisa: onde o endereço de retorno é gravado, e se <code>RS</code> toma o endereço da sub-rotina como operando. É o ponto da MVN em que as descrições mais divergem, e o seu simulador precisa bater com o montador do laboratório.
+        </div>
+      </section>
+
+      <!-- ============================================ -->
+      <section class="panel" id="erros">
+        <div class="eyebrow">Depuração</div>
+        <h2>Os erros clássicos, e como se pega cada um</h2>
+
+        <div class="table-wrap">
+          <table class="ntable">
+            <thead>
+              <tr><th>Sintoma</th><th>Causa quase certa</th><th>Como confirmar</th></tr>
+            </thead>
+            <tbody>
+              <tr class="hl"><td class="txt">o AC tem um valor que parece um endereço</td><td class="txt">usou <code>LV</code> onde queria <code>LD</code></td><td class="txt">o valor no AC é igual ao endereço do rótulo</td></tr>
+              <tr><td class="txt">o AC tem lixo que parece instrução (começa com /8, /9, /4…)</td><td class="txt">usou <code>LD</code> apontando para o código, não para o dado</td><td class="txt">decodifique o valor: se virar um mnemônico plausível, é isso</td></tr>
+              <tr class="hl"><td class="txt">o laço anda de um em um e lê metade de cada palavra</td><td class="txt">somou 1 em vez de 2 ao percorrer a tabela</td><td class="txt">os valores lidos são combinações dos bytes vizinhos</td></tr>
+              <tr><td class="txt">o laço nunca termina</td><td class="txt">a sentinela nunca é alcançada, ou o <code>JZ</code> testa depois de outra operação ter mexido no AC</td><td class="txt">todo teste tem que vir <b>imediatamente</b> depois de carregar o que se quer testar</td></tr>
+              <tr><td class="txt">a máquina executa a área de dados</td><td class="txt">falta <code>HM</code>, ou os dados ficaram no meio do código</td><td class="txt">CI entra na região depois do último desvio</td></tr>
+              <tr><td class="txt">funciona na primeira execução e trava na segunda</td><td class="txt">automodificação sem restauração</td><td class="txt">a instrução do laço está apontando para o fim da tabela</td></tr>
+              <tr><td class="txt">a sub-rotina volta para o lugar errado</td><td class="txt">chamada aninhada ou recursiva sobrescrevendo o retorno</td><td class="txt">conte quantas chamadas estão ativas ao mesmo tempo</td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div class="callout">
+          <b>Método que funciona:</b> antes de rodar, faça a <b>montagem à mão</b> das primeiras dez linhas — escreva ao lado de cada uma o endereço e o código hexadecimal gerado. Em cinco minutos você encontra a maioria dos erros de endereço, e de quebra treina exatamente o que a prova pede e o que o módulo 04 pede que você automatize.
+        </div>
+      </section>
+
+      <a class="next-module" href="modulo-03.html">
+        <span>
+          <span class="nm-label">Próximo módulo</span>
+          <span class="nm-title">03 · Simulação e máquinas virtuais</span>
+        </span>
+        <span class="nm-arrow">→</span>
+      </a>
+
+    </main>
+
+    <footer>
+      <div class="src-legend">
+        <span><i class="k-prof"></i> recorte da disciplina: reunião de apresentação</span>
+        <span><i class="k-ext"></i> sintaxe, pseudo-instruções, idiomas e exemplos: escritos aqui, a conferir com a apostila do Prof. JJ e com o montador do laboratório</span>
+      </div>
+      <p class="foot-note">PCS3616 · Módulo 02 — Linguagem simbólica absoluta</p>
+    </footer>
+
+  </div>
+</div>
+
+<script src="script.js"></script>
+</body>
+</html>

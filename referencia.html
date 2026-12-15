@@ -1,0 +1,358 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Referência rápida — PCS3616</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="estilo.css">
+</head>
+<body>
+
+<div class="grid-overlay"></div>
+<div class="app-shell">
+
+  <aside class="sidebar">
+    <div class="brand"><a href="index.html">PCS 3616</a></div>
+    <div class="brand-sub">Sistemas de Programação<br>Escola Politécnica da USP<br>Prof. João José Neto (teoria)<br>Prof. Higor Amario de Souza (lab)</div>
+    <nav id="sidebarNav"></nav>
+  </aside>
+
+  <div class="content-col">
+
+    <nav class="topbar" id="top">
+      <div class="crumb-group">
+        <button class="menu-toggle" id="menuToggle" aria-label="Abrir/fechar menu" aria-expanded="true">
+          <span></span><span></span><span></span>
+        </button>
+        <span class="crumb">Referência rápida</span>
+      </div>
+      <div class="tabs">
+        <a href="#isa">Instruções</a>
+        <a href="#pseudo">Pseudo-instruções</a>
+        <a href="#hex">Hexadecimal</a>
+        <a href="#algoritmos">Algoritmos</a>
+        <a href="#comparacoes">Comparações</a>
+        <a href="#glossario">Glossário</a>
+        <a href="#confirmar">A confirmar</a>
+        <a href="#datas">Datas</a>
+      </div>
+    </nav>
+
+    <header class="hero solo">
+      <div class="hero-text">
+        <div class="eyebrow">Referência rápida</div>
+        <h1><span class="tone-a">A página para deixar aberta</span> <span class="tone-b">enquanto você programa ou revisa.</span></h1>
+        <p class="hero-sub">Tudo que se consulta e não se decora: repertório de instruções, pseudo-instruções, as regras de relocação, os algoritmos em forma de receita e as comparações que a prova pede. No fim, duas listas curtas — o que precisa ser confirmado com os professores e as datas do semestre.</p>
+      </div>
+    </header>
+
+    <main>
+
+      <!-- ============================================ -->
+      <section class="panel" id="isa">
+        <div class="eyebrow">MVN</div>
+        <h2>Repertório de instruções</h2>
+
+        <div class="bitfield">
+          <div class="bf-op">
+            <span class="bf-name">código</span>
+            <span class="bf-val">4 bits</span>
+            <span class="bf-bits">bits 15–12</span>
+          </div>
+          <div class="bf-ad">
+            <span class="bf-name">endereço do operando</span>
+            <span class="bf-val">12 bits</span>
+            <span class="bf-bits">bits 11–0 · /000 a /FFF</span>
+          </div>
+        </div>
+
+        <div class="table-wrap">
+          <table class="ntable">
+            <thead>
+              <tr><th>Cód.</th><th>Mnem.</th><th>Efeito</th><th>Cód.</th><th>Mnem.</th><th>Efeito</th></tr>
+            </thead>
+            <tbody>
+              <tr><td>/0</td><td class="txt"><b>JP</b></td><td class="txt">CI ← end</td><td>/8</td><td class="txt"><b>LD</b></td><td class="txt">AC ← (end)</td></tr>
+              <tr><td>/1</td><td class="txt"><b>JZ</b></td><td class="txt">se AC=0, CI ← end</td><td>/9</td><td class="txt"><b>MM</b></td><td class="txt">(end) ← AC</td></tr>
+              <tr><td>/2</td><td class="txt"><b>JN</b></td><td class="txt">se AC&lt;0, CI ← end</td><td>/A</td><td class="txt"><b>SC</b></td><td class="txt">chama sub-rotina</td></tr>
+              <tr class="hl"><td>/3</td><td class="txt"><b>LV</b></td><td class="txt">AC ← end <em>(valor!)</em></td><td>/B</td><td class="txt"><b>RS</b></td><td class="txt">retorna</td></tr>
+              <tr><td>/4</td><td class="txt"><b>+</b></td><td class="txt">AC ← AC + (end)</td><td>/C</td><td class="txt"><b>HM</b></td><td class="txt">para</td></tr>
+              <tr><td>/5</td><td class="txt"><b>−</b></td><td class="txt">AC ← AC − (end)</td><td>/D</td><td class="txt"><b>GD</b></td><td class="txt">entrada</td></tr>
+              <tr><td>/6</td><td class="txt"><b>*</b></td><td class="txt">AC ← AC × (end)</td><td>/E</td><td class="txt"><b>PD</b></td><td class="txt">saída</td></tr>
+              <tr><td>/7</td><td class="txt"><b>/</b></td><td class="txt">AC ← AC ÷ (end)</td><td>/F</td><td class="txt"><b>OS</b></td><td class="txt">chamada de sistema</td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div class="callout trap">
+          <b><code>LD</code> traz o conteúdo; <code>LV</code> traz o número.</b> Se há uma linha para reler antes de entregar qualquer coisa, é esta.
+        </div>
+      </section>
+
+      <!-- ============================================ -->
+      <section class="panel" id="pseudo">
+        <div class="eyebrow">Montagem</div>
+        <h2>Pseudo-instruções</h2>
+
+        <div class="table-wrap">
+          <table class="ntable">
+            <thead>
+              <tr><th>Símbolo</th><th>Função</th><th>Efeito no contador de posição</th><th>Vai para o objeto?</th></tr>
+            </thead>
+            <tbody>
+              <tr><td class="txt"><b>@</b></td><td class="txt">origem</td><td class="txt">CP ← valor</td><td class="txt">sim, como endereço de carga</td></tr>
+              <tr><td class="txt"><b>#</b></td><td class="txt">fim do fonte</td><td class="txt">+0</td><td class="txt">sim, como ponto de entrada</td></tr>
+              <tr><td class="txt"><b>$</b></td><td class="txt">reserva de área</td><td class="txt">+N</td><td class="txt">como espaço, sem conteúdo</td></tr>
+              <tr><td class="txt"><b>K</b></td><td class="txt">constante</td><td class="txt">+2</td><td class="txt">sim, com valor</td></tr>
+              <tr class="hl"><td class="txt"><b>&gt;</b></td><td class="txt">definição (exporta)</td><td class="txt">+0</td><td class="txt">tabela de definições</td></tr>
+              <tr class="hl"><td class="txt"><b>&lt;</b></td><td class="txt">uso externo (importa)</td><td class="txt">+0</td><td class="txt">tabela de usos</td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <h3 style="margin-top:1.6rem">Regra de relocação</h3>
+        <div class="table-wrap">
+          <table class="ntable">
+            <thead><tr><th>Campo</th><th>Reloca?</th></tr></thead>
+            <tbody>
+              <tr><td class="txt">endereço de rótulo interno (operando de <code>JP</code>, <code>LD</code>, <code>MM</code>, …)</td><td class="good">sim</td></tr>
+              <tr><td class="txt">operando de <code>LV</code> (valor imediato)</td><td class="bad">não</td></tr>
+              <tr><td class="txt"><code>K</code> com número</td><td class="bad">não</td></tr>
+              <tr class="hl"><td class="txt"><code>K</code> com endereço (ponteiro, cópia de instrução)</td><td class="good">sim</td></tr>
+              <tr><td class="txt">número de dispositivo em <code>GD</code>/<code>PD</code></td><td class="bad">não</td></tr>
+              <tr><td class="txt">símbolo externo</td><td class="bad">não — quem preenche é o ligador</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- ============================================ -->
+      <section class="panel" id="hex">
+        <div class="eyebrow">Contas</div>
+        <h2>Hexadecimal na mão</h2>
+        <p>Vale praticar até ficar automático: em prova de MVN, metade do tempo vai embora em conversão malfeita.</p>
+
+        <div class="pass-grid">
+          <div class="card">
+            <h3>Dígito por dígito</h3>
+            <div class="asmblock" style="margin-top:0.6rem"><span class="hx">0</span>=0  <span class="hx">4</span>=4  <span class="hx">8</span>=8   <span class="hx">C</span>=12
+<span class="hx">1</span>=1  <span class="hx">5</span>=5  <span class="hx">9</span>=9   <span class="hx">D</span>=13
+<span class="hx">2</span>=2  <span class="hx">6</span>=6  <span class="hx">A</span>=10  <span class="hx">E</span>=14
+<span class="hx">3</span>=3  <span class="hx">7</span>=7  <span class="hx">B</span>=11  <span class="hx">F</span>=15</div>
+          </div>
+          <div class="card">
+            <h3>Pesos das casas</h3>
+            <div class="asmblock" style="margin-top:0.6rem"><span class="hx">/1000</span> = 4096
+<span class="hx">/0100</span> =  256
+<span class="hx">/0010</span> =   16
+<span class="hx">/0001</span> =    1
+
+<span class="cm">; /10C = 256 + 0 + 12 = 268</span></div>
+          </div>
+        </div>
+
+        <div class="callout">
+          <b>Atalhos úteis na MVN:</b> somar 2 a um endereço hexadecimal nunca muda o terceiro dígito, a não ser que o último seja <code>E</code> — <code>/01E + 2 = /020</code>. E qualquer endereço de instrução é <b>par</b>: se o seu cálculo deu um endereço terminado em dígito ímpar, há um erro em algum lugar.
+        </div>
+      </section>
+
+      <!-- ============================================ -->
+      <section class="panel" id="algoritmos">
+        <div class="eyebrow">Receitas</div>
+        <h2>Os algoritmos em forma curta</h2>
+
+        <div class="card-grid">
+          <div class="card">
+            <span class="tag">Montador</span>
+            <h3>Duas passagens</h3>
+            <p><b>P1:</b> CP ← 0 (ou <code>@</code>); para cada linha, se tem rótulo grava (rótulo, CP); CP += tamanho.<br>
+            <b>P2:</b> CP ← 0 de novo; para cada linha, emite <code>cód &lt;&lt; 12 | endereço resolvido</code>; CP += tamanho.</p>
+          </div>
+          <div class="card">
+            <span class="tag">Ligador</span>
+            <h3>Quatro passos</h3>
+            <p>1. empilha os módulos e fixa o deslocamento de cada um;<br>2. monta a tabela global a partir das definições;<br>3. reloca cada módulo;<br>4. resolve os usos pendentes.</p>
+          </div>
+          <div class="card">
+            <span class="tag">Carregador relocador</span>
+            <h3>Copiar somando</h3>
+            <p>Para cada palavra do objeto: grava em <code>base + endereço relativo</code>; se a palavra está marcada como relocável, grava <code>valor + base</code> em vez de <code>valor</code>.</p>
+          </div>
+          <div class="card">
+            <span class="tag">Interpretador</span>
+            <h3>Buscar, incrementar, decodificar, executar</h3>
+            <p><code>instr = mem[ci]; ci += 2; cod = instr &gt;&gt; 12; end = instr &amp; 0xFFF;</code> depois um caso por código. O incremento vem <b>antes</b> da execução.</p>
+          </div>
+          <div class="card">
+            <span class="tag">Macroprocessador</span>
+            <h3>Guardar, substituir, reprocessar</h3>
+            <p>Definição → guarda o corpo como texto. Chamada → copia o corpo trocando formais por reais, com rótulo único por expansão. Repete até não sobrar chamada.</p>
+          </div>
+          <div class="card">
+            <span class="tag">Compilador</span>
+            <h3>Cinco fases</h3>
+            <p>Léxica (caracteres → símbolos), sintática (símbolos → árvore), semântica (árvore → árvore anotada), geração (árvore → código), otimização.</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- ============================================ -->
+      <section class="panel" id="comparacoes">
+        <div class="eyebrow">Teoria</div>
+        <h2>As comparações que caem</h2>
+
+        <div class="table-wrap">
+          <table class="ntable">
+            <thead><tr><th>Par</th><th>A diferença, em uma linha</th></tr></thead>
+            <tbody>
+              <tr class="hl"><td class="txt"><b>Macro × sub-rotina</b></td><td class="txt">macro expande em tempo de montagem e gasta espaço; sub-rotina desvia em tempo de execução e gasta tempo</td></tr>
+              <tr><td class="txt"><b>Montador × compilador</b></td><td class="txt">entrada linear e independente linha a linha × entrada aninhada, que exige gramática</td></tr>
+              <tr class="hl"><td class="txt"><b>Compilador × interpretador</b></td><td class="txt">um traduz e sai de cena; o outro executa e fica presente o tempo todo</td></tr>
+              <tr><td class="txt"><b>Ligador × carregador</b></td><td class="txt">o ligador resolve símbolos <em>entre módulos</em>; o carregador resolve o endereço <em>de carga</em></td></tr>
+              <tr><td class="txt"><b>Carregador absoluto × relocador</b></td><td class="txt">o absoluto só copia; o relocador soma um deslocamento aos campos marcados</td></tr>
+              <tr><td class="txt"><b>1 passagem × 2 passagens</b></td><td class="txt">lista de pendências e remendo × ler o fonte duas vezes; as duas resolvem referência adiante</td></tr>
+              <tr><td class="txt"><b>Contador de posição × CI</b></td><td class="txt">o CP é do montador, em tempo de montagem; o CI é da máquina, em tempo de execução</td></tr>
+              <tr class="hl"><td class="txt"><b>Recursão de macro × de sub-rotina</b></td><td class="txt">uma termina na expansão e gera código; a outra acontece em execução e exige pilha</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- ============================================ -->
+      <section class="panel" id="glossario">
+        <div class="eyebrow">Vocabulário</div>
+        <h2>Glossário mínimo</h2>
+
+        <div class="table-wrap">
+          <table class="ntable">
+            <tbody>
+              <tr><td class="txt"><b>Bootstrap</b></td><td class="txt">carregador mínimo, posto na memória sem auxílio de software, cuja única função é trazer o carregador de verdade</td></tr>
+              <tr><td class="txt"><b>Contador de posição</b></td><td class="txt">o endereço em que o montador está montando no momento</td></tr>
+              <tr><td class="txt"><b>Referência adiante</b></td><td class="txt">uso de um símbolo antes da linha que o define</td></tr>
+              <tr><td class="txt"><b>Módulo objeto</b></td><td class="txt">saída do montador: código, endereços, informação de relocação, definições, usos e ponto de entrada</td></tr>
+              <tr><td class="txt"><b>Relocação</b></td><td class="txt">somar o deslocamento de carga aos campos que contêm endereços do módulo</td></tr>
+              <tr><td class="txt"><b>Definição / uso</b></td><td class="txt">símbolo que o módulo exporta (<code>&gt;</code>) / símbolo que ele importa (<code>&lt;</code>)</td></tr>
+              <tr><td class="txt"><b>Dumper</b></td><td class="txt">descarregador: lê a memória e produz arquivo ou listagem</td></tr>
+              <tr><td class="txt"><b>Expansão</b></td><td class="txt">a substituição do texto de uma macro no ponto de chamada</td></tr>
+              <tr><td class="txt"><b>Máquina virtual</b></td><td class="txt">repertório de instruções e modelo de estado implementados em software</td></tr>
+              <tr><td class="txt"><b>Monitor</b></td><td class="txt">sistema operacional mínimo residente: carrega, transfere o controle, retoma no fim</td></tr>
+              <tr><td class="txt"><b>Chamada de sistema</b></td><td class="txt">pedido de serviço ao sistema operacional; na MVN, a instrução <code>OS</code></td></tr>
+              <tr><td class="txt"><b>Troca de contexto</b></td><td class="txt">salvar o estado de um processo (CI, AC, memória) e restaurar o de outro</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- ============================================ -->
+      <section class="panel" id="confirmar">
+        <div class="eyebrow">Pendências</div>
+        <h2>O que confirmar com os professores</h2>
+        <p>Lista curta, para levar na primeira semana. Tudo aqui muda alguma coisa prática — não é curiosidade.</p>
+
+        <div class="card-grid">
+          <div class="card">
+            <span class="tag amber">Com o Prof. JJ</span>
+            <h3>Teoria e provas</h3>
+            <p>• O horário da terça é mesmo 16h00–17h40 desde o começo?<br>• P1 e P2 têm o mesmo peso? Como funciona a SUB?<br>• As datas de 06/04 (5 aulas) e 09/04 (3 aulas) marcam o início de cada bloco ou são mesmo um encontro só?<br>• Por que a numeração das aulas sai da ordem em 21/01 ("5, 8") e 26/01 ("6, 7")?<br>• Quanto de linguagens formais entra na parte de compiladores?</p>
+          </div>
+          <div class="card">
+            <span class="tag teal">Com o Prof. Higor</span>
+            <h3>Laboratório e EP</h3>
+            <p>• O EP é individual ou em grupo?<br>• Qual a linguagem de implementação?<br>• O enunciado sai antes da semana 11?<br>• Como são contadas as atividades semanais em caso de falta?</p>
+          </div>
+          <div class="card">
+            <span class="tag red">Na apostila</span>
+            <h3>Detalhes da MVN</h3>
+            <p>• Mecanismo exato de <code>SC</code>/<code>RS</code>: onde fica o endereço de retorno?<br>• Como <code>GD</code>/<code>PD</code> identificam o dispositivo?<br>• Quais serviços a <code>OS</code> oferece?<br>• Grafia exata das pseudo-instruções e do formato do módulo objeto.</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- ============================================ -->
+      <section class="panel" id="datas">
+        <div class="eyebrow">Calendário</div>
+        <h2>Datas e horários</h2>
+
+        <div class="timeline">
+          <div class="tl-row">
+            <span class="tl-date">terça</span>
+            <span class="tl-what"><b>Teoria</b> — 16h00–17h40, o semestre todo</span>
+            <span class="tl-tag">JJ</span>
+          </div>
+          <div class="tl-row">
+            <span class="tl-date">quinta</span>
+            <span class="tl-what"><b>Teoria</b> — 14h00–15h40, até Física Experimental acabar</span>
+            <span class="tl-tag">JJ</span>
+          </div>
+          <div class="tl-row">
+            <span class="tl-date">05/mar →</span>
+            <span class="tl-what"><b>Teoria</b> — a aula da quinta passa para <b>sexta, 16h00–17h40</b></span>
+            <span class="tl-tag">mudança</span>
+          </div>
+          <div class="tl-row">
+            <span class="tl-date">seg / qua</span>
+            <span class="tl-what"><b>Laboratório</b> — seg 10h20, seg 14h00, qua 14h00; mesma aula nas três turmas</span>
+            <span class="tl-tag">Higor</span>
+          </div>
+          <div class="tl-row">
+            <span class="tl-date">12/01 → 05/03</span>
+            <span class="tl-what"><b>Aulas 1 a 14</b> — máquina, linguagem simbólica, simulação e VMs, montadores absolutos e relocáveis <span class="soft">(14 h extra-aula)</span></span>
+            <span class="tl-tag">cai na P1</span>
+          </div>
+          <div class="tl-row">
+            <span class="tl-date">09/mar</span>
+            <span class="tl-what"><b>P1</b> — terça · aulas 1 a 14</span>
+            <span class="tl-tag">prova</span>
+          </div>
+          <div class="tl-row">
+            <span class="tl-date">12/03 → 09/04</span>
+            <span class="tl-what"><b>Aulas 15 a 26</b> — macros, montadores IV, alto nível, compiladores, sistemas operacionais <span class="soft">(12 h extra-aula)</span></span>
+            <span class="tl-tag">cai na P2</span>
+          </div>
+          <div class="tl-row">
+            <span class="tl-date">sem. 11–14</span>
+            <span class="tl-what"><b>EP</b> — quatro aulas de laboratório, em cima do bloco de compiladores e SO</span>
+            <span class="tl-tag">70% da prática</span>
+          </div>
+          <div class="tl-row">
+            <span class="tl-date">23/abr</span>
+            <span class="tl-what"><b>P2</b> — sexta · aulas 15 a 26</span>
+            <span class="tl-tag">prova</span>
+          </div>
+          <div class="tl-row">
+            <span class="tl-date">30/abr</span>
+            <span class="tl-what"><b>SUB</b> — sexta</span>
+            <span class="tl-tag">substitutiva</span>
+          </div>
+        </div>
+
+        <div class="pyblock"><span class="fn">prática</span> = <span class="nu">0.30</span> * atividades + <span class="nu">0.70</span> * EP
+<span class="fn">final</span>   = <span class="nu">0.40</span> * prática    + <span class="nu">0.60</span> * teoria</div>
+      </section>
+
+      <a class="next-module" href="index.html">
+        <span>
+          <span class="nm-label">Voltar</span>
+          <span class="nm-title">Página inicial — cronograma e módulos</span>
+        </span>
+        <span class="nm-arrow">→</span>
+      </a>
+
+    </main>
+
+    <footer>
+      <div class="src-legend">
+        <span><i class="k-prof"></i> datas, horários e regra de avaliação: reunião de apresentação</span>
+        <span><i class="k-ext"></i> repertório, regras e glossário: escritos aqui, a conferir com a apostila do Prof. JJ</span>
+      </div>
+      <p class="foot-note">PCS3616 · Referência rápida</p>
+    </footer>
+
+  </div>
+</div>
+
+<script src="script.js"></script>
+</body>
+</html>

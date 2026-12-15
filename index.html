@@ -1,0 +1,421 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>PCS3616 · Sistemas de Programação — Guia de Estudos</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="estilo.css">
+</head>
+<body>
+
+<div class="grid-overlay"></div>
+
+<div class="app-shell">
+
+  <aside class="sidebar">
+    <div class="brand"><a href="index.html">PCS 3616</a></div>
+    <div class="brand-sub">Sistemas de Programação<br>Escola Politécnica da USP<br>Prof. João José Neto (teoria)<br>Prof. Higor Amario de Souza (lab)</div>
+    <nav id="sidebarNav"></nav>
+  </aside>
+
+  <div class="content-col">
+
+    <nav class="topbar" id="top">
+      <div class="crumb-group">
+        <button class="menu-toggle" id="menuToggle" aria-label="Abrir/fechar menu" aria-expanded="true">
+          <span></span><span></span><span></span>
+        </button>
+        <span class="crumb">Início</span>
+      </div>
+      <div class="tabs">
+        <a href="#formato">Como funciona</a>
+        <a href="#horarios">Horários</a>
+        <a href="#avaliacao">Avaliação</a>
+        <a href="#cronograma">Cronograma</a>
+        <a href="#fio">O fio da matéria</a>
+        <a href="#modulos">Os 8 módulos</a>
+        <a href="#ep">O EP</a>
+        <a href="#erros">Armadilhas</a>
+      </div>
+    </nav>
+
+    <header class="hero">
+      <div class="hero-text">
+        <div class="eyebrow">PCS3616 · Sistemas de Programação · 2027</div>
+        <h1><span class="tone-a">A máquina só sabe executar números.</span> <span class="tone-b">O curso inteiro é sobre quem põe esses números lá.</span></h1>
+        <p class="hero-sub">Comece com uma máquina de Von Neumann vazia: só hardware, memória zerada, nada rodando. Entre um programa escrito por uma pessoa e essa memória existe uma pilha de programas — montador, ligador, carregador, macroprocessador, interpretador, compilador e, no topo, o sistema operacional. <b>Esses programas são o objeto da disciplina.</b> Este guia organiza o curso nessa ordem, que é a mesma do cronograma: primeiro a máquina, depois cada camada que se apoia nela.</p>
+        <div class="hero-meta">
+          <span><b>Teoria</b>Prof. João José Neto · turma inteira</span>
+          <span><b>Lab</b>Prof. Higor Amario · 3 turmas</span>
+          <span><b>Aulas</b>26 em 15 encontros</span>
+          <span><b>Provas</b>P1 09/03 · P2 23/04 · SUB 30/04</span>
+        </div>
+      </div>
+
+      <div class="hero-visual">
+        <div class="widget">
+          <div class="widget-header">
+            <span>MVN — <b>soma de uma tabela</b></span>
+            <span>ciclo de busca e execução</span>
+          </div>
+
+          <div class="mvn-regs">
+            <div><span>CI</span><b id="mvnPC">/000</b></div>
+            <div><span>AC</span><b id="mvnAC">/0000</b></div>
+            <div><span>instrução</span><b id="mvnIR">—</b></div>
+            <div><span>passos</span><b id="mvnCT">0</b></div>
+          </div>
+
+          <div class="mvn-mem" id="mvnMem"></div>
+          <div class="mvn-io" id="mvnOut">&gt; (sem saída ainda)</div>
+
+          <div class="widget-controls">
+            <button id="mvnStep">Um passo ▸</button>
+            <button id="mvnRun">Rodar ▸</button>
+            <button id="mvnReset">Recarregar</button>
+          </div>
+          <div class="widget-readout" id="mvnSay"></div>
+        </div>
+      </div>
+    </header>
+
+    <main>
+
+      <!-- ====================================================== -->
+      <section class="panel" id="formato">
+        <div class="eyebrow">O formato</div>
+        <h2>Duas disciplinas dentro de uma</h2>
+        <p>PCS3616 é conduzida por <b>dois professores</b>, com dois ritmos diferentes. A teoria é do <b>Prof. João José Neto</b> — o "JJ" —, dada para a turma inteira. O laboratório é do <b>Prof. Higor Amario de Souza</b>, que divide a turma em três por causa da capacidade da sala. As duas partes andam juntas: a aula de laboratório da semana aplica, em exercício, o que o JJ deu na teoria.</p>
+
+        <div class="card-grid">
+          <div class="card">
+            <span class="tag">O ponto de partida</span>
+            <h3>Uma máquina vazia</h3>
+            <p>O recorte da disciplina é: dada uma máquina de Von Neumann com <em>só o hardware</em>, como é que um programa chega a rodar nela? Alguém precisa carregar o conteúdo inicial da memória — e esse alguém é um programa, que por sua vez precisou ser carregado. Desfazer esse nó é metade do curso.</p>
+          </div>
+          <div class="card">
+            <span class="tag teal">O conteúdo</span>
+            <h3>Carregadores, VMs, compiladores</h3>
+            <p>Montadores, carregadores, descarregadores (<em>dumpers</em>), ligadores, macroprocessadores, máquinas virtuais, compiladores e um pouco de sistemas operacionais. É a cadeia inteira de ferramentas entre o texto que você escreve e os bits que a máquina executa.</p>
+          </div>
+          <div class="card">
+            <span class="tag amber">O laboratório</span>
+            <h3>Exercício toda semana</h3>
+            <p>Toda semana tem atividade prática feita <b>em aula</b> — e elas valem nota (30% da parte prática). É nota de presença-com-trabalho: quem não vai ao laboratório perde o ponto, porque a entrega acontece ali.</p>
+          </div>
+          <div class="card">
+            <span class="tag red">O detalhe de quem ensina</span>
+            <h3>Higor está assumindo a disciplina</h3>
+            <p>O Prof. Higor está assumindo parte da disciplina do ano passado, então <b>datas podem mudar</b>. O cronograma apresentado na reunião é o do ano anterior com as datas atualizadas, e o Prof. JJ pode alterá-lo. Trate tudo aqui como previsão, não como contrato.</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- ====================================================== -->
+      <section class="panel" id="horarios">
+        <div class="eyebrow">Horários</div>
+        <h2>Onde a semana cai — e a mudança de março</h2>
+        <p>A teoria tem um horário no começo do semestre e outro depois. Enquanto Física Experimental ainda está rodando, a segunda aula da semana é na <b>quinta</b>; quando ela acaba, essa aula passa para a <b>sexta</b>. Pelo planejamento aula a aula, a primeira sexta é <b>05/03</b>.</p>
+
+        <div class="table-wrap">
+          <table class="ntable">
+            <thead>
+              <tr><th>Parte</th><th>Quando</th><th>Horário</th><th>Observação</th></tr>
+            </thead>
+            <tbody>
+              <tr class="hl"><td class="txt"><b>Teoria</b> — início</td><td>terça</td><td>16h00–17h40</td><td>turma inteira, Prof. JJ</td></tr>
+              <tr><td class="txt"><b>Teoria</b> — início</td><td>quinta</td><td>14h00–15h40</td><td>enquanto houver Física Experimental</td></tr>
+              <tr class="hl"><td class="txt"><b>Teoria</b> — a partir de 05/03</td><td>terça e sexta</td><td>16h00–17h40</td><td>a quinta migra para a sexta</td></tr>
+              <tr><td class="txt"><b>Laboratório</b> — turma A</td><td>segunda</td><td>10h20–12h00</td><td rowspan="3" style="vertical-align:middle">mesma aula nas três turmas, a cada semana</td></tr>
+              <tr><td class="txt"><b>Laboratório</b> — turma B</td><td>segunda</td><td>14h00–15h40</td></tr>
+              <tr><td class="txt"><b>Laboratório</b> — turma C</td><td>quarta</td><td>14h00–15h40</td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div class="callout warn">
+          <b>Divergência a resolver na primeira aula:</b> a planilha projetada na reunião trazia "3<sup>as</sup> e 5<sup>as</sup> 14h00–17h40 / 3<sup>as</sup> e 6<sup>as</sup> 16h00–17h40 (a partir de março)", mas o Prof. Higor corrigiu na fala: a terça é <b>16h00–17h40</b> desde o começo. Ou seja, o par que muda é só o da segunda aula da semana — quinta 14h00 vira sexta 16h00. Vale confirmar com o JJ na primeira terça, porque é a diferença entre chegar às 14h e às 16h.
+        </div>
+
+        <div class="callout">
+          <b>Por que só três turmas de laboratório:</b> a divisão é por capacidade de sala, não por conteúdo. As três recebem a mesma aula na mesma semana, então trocar de turma pontualmente (quando dá, e com combinação prévia) não faz você perder matéria — mas a atividade que vale nota é entregue <em>na sua</em> aula.
+        </div>
+      </section>
+
+      <!-- ====================================================== -->
+      <section class="panel" id="avaliacao">
+        <div class="eyebrow">Avaliação</div>
+        <h2>Como a nota se forma</h2>
+        <p>Duas notas independentes — laboratório e teoria — que se juntam no fim com pesos diferentes. A parte de laboratório é a que você controla semana a semana; a de teoria se concentra em dois dias.</p>
+
+        <div class="card-grid three">
+          <div class="card">
+            <span class="tag">Nota de laboratório</span>
+            <h3>30% atividades + 70% EP</h3>
+            <p>As <b>atividades semanais</b>, feitas em aula, valem 30%. O <b>EP</b> — exercício-programa da 11<sup>a</sup> à 14<sup>a</sup> semana — vale 70%. Em números: o EP sozinho é <b>28% da nota final</b> da disciplina, mais que qualquer atividade isolada fora as provas.</p>
+          </div>
+          <div class="card">
+            <span class="tag amber">Nota de teoria</span>
+            <h3>P1, P2 e a substitutiva</h3>
+            <p>Duas provas com o JJ: <b>P1 em 09/03</b> e <b>P2 em 23/04</b>, mais a <b>SUB em 30/04</b>. A reunião não detalhou o peso relativo entre P1 e P2 nem a regra da substitutiva — é a primeira coisa a perguntar na aula inaugural.</p>
+          </div>
+          <div class="card">
+            <span class="tag teal">Nota final</span>
+            <h3>40% lab + 60% teoria</h3>
+            <p>A teoria pesa mais, mas o laboratório é onde a nota é previsível: atividade entregue é ponto ganho. Quem chega na P2 com o laboratório cheio precisa de bem menos das provas.</p>
+          </div>
+        </div>
+
+        <div class="pyblock"><span class="cm"># a conta, por extenso</span>
+<span class="fn">prática</span>  = <span class="nu">0.30</span> * atividades_semanais + <span class="nu">0.70</span> * EP
+<span class="fn">final</span>    = <span class="nu">0.40</span> * prática              + <span class="nu">0.60</span> * teoria
+
+<span class="cm"># peso de cada peça na nota final</span>
+EP                  -> <span class="nu">0.40</span> * <span class="nu">0.70</span> = <span class="nu">28</span>%
+atividades semanais -> <span class="nu">0.40</span> * <span class="nu">0.30</span> = <span class="nu">12</span>%
+provas (P1 + P2)    ->                <span class="nu">60</span>%</div>
+
+        <div class="callout trap">
+          <b>A armadilha aritmética:</b> 12% parece pouco e é o que faz gente faltar ao laboratório nas primeiras semanas. Só que as atividades semanais são também o único treino guiado antes do EP — e o EP, que vale 28%, começa na 11<sup>a</sup> semana, tarde demais para aprender do zero a mexer na MVN. Os 12% são o preço; o aprendizado é o produto.
+        </div>
+      </section>
+
+      <!-- ====================================================== -->
+      <section class="panel" id="cronograma">
+        <div class="eyebrow">Calendário</div>
+        <h2>O cronograma aula a aula</h2>
+        <p>Este é o planejamento da parte teórica, como apresentado na reunião. São <b>26 aulas</b> em 15 encontros, mais as três provas. A coluna da direita diz em qual módulo deste guia cada assunto está.</p>
+
+        <div class="table-wrap">
+          <table class="ntable">
+            <thead>
+              <tr><th>Aulas</th><th>Data</th><th>Conteúdo</th><th>Extra (h)</th><th>Aqui</th></tr>
+            </thead>
+            <tbody>
+              <tr><td class="aula">1, 2</td><td class="aula">12/01</td><td class="txt">Apresentação da disciplina / introdução</td><td>2</td><td class="txt"><a href="modulo-01.html">01</a></td></tr>
+              <tr><td class="aula">3</td><td class="aula">14/01</td><td class="txt">Programação em linguagem de máquina</td><td>1</td><td class="txt"><a href="modulo-01.html">01</a></td></tr>
+              <tr><td class="aula">4</td><td class="aula">19/01</td><td class="txt">Programação em linguagem simbólica absoluta</td><td>1</td><td class="txt"><a href="modulo-02.html">02</a></td></tr>
+              <tr class="hl"><td class="aula">5, 8</td><td class="aula">21/01</td><td class="txt">Técnica de simulação guiada por eventos</td><td>2</td><td class="txt"><a href="modulo-03.html">03</a></td></tr>
+              <tr class="hl"><td class="aula">6, 7</td><td class="aula">26/01</td><td class="txt">Máquinas virtuais</td><td>2</td><td class="txt"><a href="modulo-03.html">03</a></td></tr>
+              <tr><td class="aula">9</td><td class="aula">28/01</td><td class="txt">Montadores I (2 passos, absolutos)</td><td>1</td><td class="txt"><a href="modulo-04.html">04</a></td></tr>
+              <tr class="vazio"><td class="aula">—</td><td class="aula">02 a 11/02</td><td class="txt">sem aula de teoria no cronograma</td><td>—</td><td>—</td></tr>
+              <tr><td class="aula">10</td><td class="aula">16/02</td><td class="txt">Montadores II (1 passo, absolutos)</td><td>1</td><td class="txt"><a href="modulo-04.html">04</a></td></tr>
+              <tr><td class="aula">11</td><td class="aula">18/02</td><td class="txt">Programação em linguagem simbólica relocável</td><td>1</td><td class="txt"><a href="modulo-05.html">05</a></td></tr>
+              <tr><td class="aula">12, 13</td><td class="aula">02/03</td><td class="txt">Ferramentas para programação modular</td><td>2</td><td class="txt"><a href="modulo-05.html">05</a></td></tr>
+              <tr><td class="aula">14</td><td class="aula">05/03</td><td class="txt">Montadores III (relocáveis) — <b>primeira sexta</b></td><td>1</td><td class="txt"><a href="modulo-05.html">05</a></td></tr>
+              <tr class="prova-row"><td class="aula">P1</td><td class="aula">09/03</td><td class="txt">Prova 1 — cobre as aulas 1 a 14</td><td>0</td><td>—</td></tr>
+              <tr><td class="aula">15</td><td class="aula">12/03</td><td class="txt">Macros I — léxicas</td><td>1</td><td class="txt"><a href="modulo-06.html">06</a></td></tr>
+              <tr><td class="aula">16</td><td class="aula">16/03</td><td class="txt">Montadores IV (com macros)</td><td>1</td><td class="txt"><a href="modulo-06.html">06</a></td></tr>
+              <tr><td class="aula">17, 18</td><td class="aula">19/03</td><td class="txt">Linguagens de alto nível</td><td>2</td><td class="txt"><a href="modulo-07.html">07</a></td></tr>
+              <tr class="vazio"><td class="aula">—</td><td class="aula">23/03 a 02/04</td><td class="txt">sem aula de teoria no cronograma</td><td>—</td><td>—</td></tr>
+              <tr class="hl"><td class="aula">19 a 23</td><td class="aula">06/04</td><td class="txt">Compiladores — <b>5 aulas</b></td><td>5</td><td class="txt"><a href="modulo-07.html">07</a></td></tr>
+              <tr class="hl"><td class="aula">24 a 26</td><td class="aula">09/04</td><td class="txt">Sistemas operacionais — <b>3 aulas</b></td><td>3</td><td class="txt"><a href="modulo-08.html">08</a></td></tr>
+              <tr class="prova-row"><td class="aula">P2</td><td class="aula">23/04</td><td class="txt">Prova 2 — cobre as aulas 15 a 26</td><td>0</td><td>—</td></tr>
+              <tr class="prova-row"><td class="aula">SUB</td><td class="aula">30/04</td><td class="txt">Prova substitutiva</td><td>0</td><td>—</td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div class="callout">
+          <b>A divisão das provas é limpa:</b> a <b>P1 (09/03)</b> cobre tudo que veio antes dela — aulas 1 a 14, ou seja, da máquina de Von Neumann até os montadores relocáveis. A <b>P2 (23/04)</b> cobre as aulas 15 a 26: macros, montadores com macros, linguagens de alto nível, compiladores e sistemas operacionais. Nos módulos deste guia, a fronteira passa entre o <a href="modulo-05.html">05</a> e o <a href="modulo-06.html">06</a>.
+        </div>
+
+        <div class="callout trap">
+          <b>A segunda metade é muito mais densa que a primeira.</b> Antes da P1 são 14 aulas distribuídas em <b>10 encontros</b>; depois dela, 12 aulas em <b>5 encontros</b> — e dois deles concentram oito aulas: compiladores em 06/04 (cinco aulas, 5 h de trabalho extra) e sistemas operacionais em 09/04 (três aulas, 3 h). Em uma semana de abril entra quase um terço da carga de trabalho extra-aula do semestre inteiro. Se der para adiantar leitura de compiladores durante o intervalo de 23/03 a 02/04, é ali que o semestre se decide.
+        </div>
+
+        <div class="callout">
+          <b>A coluna "trabalho extra-aula" soma 26 horas</b> — 14 h até a P1 e 12 h depois. É a estimativa do próprio cronograma do tempo de estudo fora de aula, e ela acompanha o número de aulas de cada tópico: 1 h por aula, com dois saltos onde o conteúdo é condensado.
+        </div>
+
+        <div class="callout warn">
+          <b>Duas coisas para checar com o Prof. JJ na primeira aula:</b><br>
+          <b>1.</b> A numeração das aulas não segue a ordem das datas — 21/01 traz "aulas 5, 8" e 26/01 traz "aulas 6, 7". Ou o assunto de 21/01 é retomado depois, ou é herança da planilha do ano anterior.<br>
+          <b>2.</b> As datas de 06/04 e 09/04 agregam cinco e três aulas. Provavelmente marcam o <em>início</em> de cada bloco, que se estende pelos encontros seguintes; vale confirmar, porque muda bastante o planejamento de estudo de abril.
+        </div>
+
+        <div class="callout">
+          <b>Os dias da semana batem:</b> em 2027, <b>09/03 é terça</b> (aula das 16h) e <b>23/04 e 30/04 são sextas</b> — já no horário novo. E <b>05/03 é a primeira sexta</b>, exatamente a data em que, segundo o cronograma, a aula de quinta migra. O calendário é consistente de ponta a ponta.
+        </div>
+
+        <div class="callout trap">
+          <b>O EP e a P2 se encostam.</b> O EP ocupa quatro aulas de laboratório da 11<sup>a</sup> à 14<sup>a</sup> semana — pelo calendário, o trecho que vai do fim de março a meados de abril, isto é, <b>em cima das aulas de compiladores e sistemas operacionais</b>, que são as mais densas do semestre, e logo antes da P2 em 23/04. Essas três semanas são o aperto do curso. Terminar o EP na 12<sup>a</sup> ou 13<sup>a</sup> semana, e não na 14<sup>a</sup>, é o que compra tempo para estudar para a prova.
+        </div>
+      </section>
+
+      <!-- ====================================================== -->
+      <section class="panel" id="fio">
+        <div class="eyebrow">A ideia central</div>
+        <h2>O fio que liga os oito módulos</h2>
+        <p>Vale guardar esta frase antes de qualquer detalhe técnico: <b>todo programa desta disciplina transforma uma representação de programa em outra, mais perto da máquina.</b> Muda a entrada, muda a saída, mas a forma é sempre a mesma — ler, traduzir, resolver referências pendentes, escrever.</p>
+
+        <div class="table-wrap">
+          <table class="ntable">
+            <thead>
+              <tr><th>Programa</th><th>Entrada</th><th>Saída</th><th>O problema que ele resolve</th></tr>
+            </thead>
+            <tbody>
+              <tr><td class="txt"><b>Montador</b></td><td class="txt">texto em linguagem de montagem</td><td class="txt">módulo objeto</td><td class="txt">rótulo → endereço; mnemônico → código de operação</td></tr>
+              <tr><td class="txt"><b>Macroprocessador</b></td><td class="txt">texto com macros</td><td class="txt">texto sem macros</td><td class="txt">expandir texto repetido antes de montar</td></tr>
+              <tr><td class="txt"><b>Ligador</b></td><td class="txt">vários módulos objeto</td><td class="txt">um módulo objeto</td><td class="txt">símbolo usado num módulo, definido em outro</td></tr>
+              <tr><td class="txt"><b>Carregador</b></td><td class="txt">módulo objeto</td><td class="txt">memória preenchida</td><td class="txt">o código foi montado para um endereço, vai rodar em outro</td></tr>
+              <tr><td class="txt"><b>Dumper</b></td><td class="txt">memória</td><td class="txt">arquivo</td><td class="txt">o caminho de volta: inspecionar e salvar o que está na máquina</td></tr>
+              <tr><td class="txt"><b>Interpretador</b></td><td class="txt">programa</td><td class="txt">execução</td><td class="txt">rodar código de uma máquina que você não tem</td></tr>
+              <tr><td class="txt"><b>Compilador</b></td><td class="txt">linguagem de alto nível</td><td class="txt">linguagem de montagem</td><td class="txt">estrutura (expressão, comando, escopo) → sequência linear</td></tr>
+              <tr class="hl"><td class="txt"><b>Sistema operacional</b></td><td class="txt">pedidos de programas</td><td class="txt">recursos da máquina</td><td class="txt">quem decide quem usa a memória, a CPU e a E/S</td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div class="callout">
+          <b>A pergunta que abre o curso:</b> se o carregador é um programa, quem carregou o carregador? A resposta — <em>bootstrap</em>, um carregador mínimo que cabe em pouquíssimas instruções e cuja única tarefa é trazer o carregador de verdade — é o primeiro momento em que a disciplina mostra a própria lógica: toda camada é construída pela camada de baixo, e a mais baixa de todas é feita à mão.
+        </div>
+      </section>
+
+      <!-- ====================================================== -->
+      <section class="panel" id="modulos">
+        <div class="eyebrow">O conteúdo</div>
+        <h2>Os oito módulos, na ordem do cronograma</h2>
+        <p>Cada módulo agrupa as aulas de um mesmo assunto, na sequência em que o Prof. JJ as dá. Os cinco primeiros são a <b>P1</b>; os três últimos, a <b>P2</b>.</p>
+
+        <div class="mod-grid">
+          <a class="mod-card" href="modulo-01.html">
+            <span class="mod-kicker">MÓDULO 01 · aulas 1 a 3 · 12 e 14/01 · P1</span>
+            <span class="mod-title">A máquina de Von Neumann</span>
+            <span class="mod-desc">Apresentação, introdução e programação em linguagem de máquina. Arquitetura, registradores, ciclo de busca e execução, formato da instrução e os 16 códigos de operação.</span>
+            <span class="mod-tags"><span>CI e AC</span><span class="hot">ciclo busca-executa</span><span>16 instruções</span><span>endereço de 12 bits</span></span>
+          </a>
+          <a class="mod-card" href="modulo-02.html">
+            <span class="mod-kicker">MÓDULO 02 · aula 4 · 19/01 · P1</span>
+            <span class="mod-title">Linguagem simbólica absoluta</span>
+            <span class="mod-desc">O formato da linha, rótulos, pseudo-instruções e os idiomas que a MVN obriga: laço sem registrador de índice, código automodificante, sub-rotina com RS.</span>
+            <span class="mod-tags"><span>rótulo · operação · operando</span><span class="hot">pseudo-instruções</span><span>automodificação</span><span>sub-rotinas</span></span>
+          </a>
+          <a class="mod-card" href="modulo-03.html">
+            <span class="mod-kicker">MÓDULO 03 · aulas 5 a 8 · 21 e 26/01 · P1</span>
+            <span class="mod-title">Simulação e máquinas virtuais</span>
+            <span class="mod-desc">Simulação guiada por eventos — lista de eventos futuros, relógio que salta — e o laço de interpretação que faz a MVN existir em software. Vem antes dos montadores por um motivo: é o que permite testar tudo o que vem depois.</span>
+            <span class="mod-tags"><span class="hot">lista de eventos futuros</span><span>relógio virtual</span><span>laço de interpretação</span><span>simulador da MVN</span></span>
+          </a>
+          <a class="mod-card" href="modulo-04.html">
+            <span class="mod-kicker">MÓDULO 04 · aulas 9 e 10 · 28/01 e 16/02 · P1</span>
+            <span class="mod-title">Montadores I e II</span>
+            <span class="mod-desc">Montadores absolutos, em dois passos e em um passo. O contador de posição, a tabela de símbolos, a referência adiante e a lista de pendências que permite montar lendo o fonte uma vez só.</span>
+            <span class="mod-tags"><span>duas passagens</span><span class="hot">referência adiante</span><span>tabela de símbolos</span><span>uma passagem com remendo</span></span>
+          </a>
+          <a class="mod-card" href="modulo-05.html">
+            <span class="mod-kicker">MÓDULO 05 · aulas 11 a 14 · 18/02 a 05/03 · P1</span>
+            <span class="mod-title">Relocáveis e modularidade</span>
+            <span class="mod-desc">Linguagem simbólica relocável, ferramentas para programação modular e montadores relocáveis: o que reloca e o que não reloca, definições e usos, ligador, carregadores, bootstrap e dumper. <b>Último assunto da P1.</b></span>
+            <span class="mod-tags"><span class="hot">relocação</span><span>definições e usos</span><span>ligador</span><span>bootstrap</span><span>dumper</span></span>
+          </a>
+          <a class="mod-card" href="modulo-06.html">
+            <span class="mod-kicker">MÓDULO 06 · aulas 15 e 16 · 12 e 16/03 · P2</span>
+            <span class="mod-title">Macros e Montadores IV</span>
+            <span class="mod-desc">Macros léxicas: definição, expansão, parâmetros, rótulos locais, aninhamento e recursão — e o montador que já expande, o macroassemblador. <b>Primeiro assunto da P2.</b></span>
+            <span class="mod-tags"><span>expansão</span><span>rótulo único</span><span class="hot">macro × sub-rotina</span><span>macroassemblador</span></span>
+          </a>
+          <a class="mod-card" href="modulo-07.html">
+            <span class="mod-kicker">MÓDULO 07 · aulas 17 a 23 · 19/03 e 06/04 · P2</span>
+            <span class="mod-title">Alto nível e compiladores</span>
+            <span class="mod-desc">O bloco mais pesado do semestre: sete aulas, cinco delas num dia só. Linguagens de alto nível, análise léxica, sintática e semântica, geração de código para a MVN.</span>
+            <span class="mod-tags"><span>léxico</span><span class="hot">sintático</span><span>semântico</span><span>geração de código</span><span>gramáticas</span></span>
+          </a>
+          <a class="mod-card" href="modulo-08.html">
+            <span class="mod-kicker">MÓDULO 08 · aulas 24 a 26 · 09/04 · P2</span>
+            <span class="mod-title">Sistemas operacionais</span>
+            <span class="mod-desc">O fecho do curso, em três aulas: monitor, carga inicial, chamadas de sistema, gerência de memória e de entrada e saída. A camada que usa todas as anteriores.</span>
+            <span class="mod-tags"><span>monitor</span><span>chamada de sistema</span><span class="hot">gerência de memória</span><span>E/S</span></span>
+          </a>
+        </div>
+
+        <div class="callout">
+          <b>A surpresa da ordem:</b> máquinas virtuais e simulação entram na <b>terceira semana</b>, antes de qualquer montador. Faz todo sentido para o laboratório — sem uma máquina que execute, não há como testar o que o montador produz. O simulador é a primeira ferramenta da cadeia a ficar pronta, e tudo o que vem depois é testado contra ele.
+        </div>
+      </section>
+
+      <!-- ====================================================== -->
+      <section class="panel" id="ep">
+        <div class="eyebrow">O exercício-programa</div>
+        <h2>O EP, em uma tela</h2>
+        <p>São <b>quatro aulas de laboratório</b>, da 11<sup>a</sup> à 14<sup>a</sup> semana, para começar e terminar. A descrição dada na reunião é que ele <em>consolida o conteúdo</em> — ou seja, não é um exercício novo, é a junção dos anteriores num programa só. Vale 70% da nota prática, 28% da final.</p>
+
+        <div class="card-grid">
+          <div class="card">
+            <span class="tag red">O risco do formato</span>
+            <h3>Quatro aulas é pouco</h3>
+            <p>Quatro encontros de 100 minutos são pouco mais de seis horas de laboratório. Quem chega na 11<sup>a</sup> semana sem o montador das atividades anteriores funcionando usa a primeira aula inteira recuperando terreno.</p>
+          </div>
+          <div class="card">
+            <span class="tag teal">O que salva</span>
+            <h3>As atividades semanais são peças</h3>
+            <p>Se cada atividade semanal for guardada como código limpo e testado, o EP vira montagem de peças. Mantenha um repositório único desde a primeira semana, com os testes que você já rodou.</p>
+          </div>
+        </div>
+
+        <a class="next-module" href="ep.html">
+          <span>
+            <span class="nm-label">Página completa</span>
+            <span class="nm-title">Plano de ataque para as quatro aulas</span>
+          </span>
+          <span class="nm-arrow">→</span>
+        </a>
+      </section>
+
+      <!-- ====================================================== -->
+      <section class="panel" id="erros">
+        <div class="eyebrow">Armadilhas</div>
+        <h2>O que costuma derrubar gente nesta matéria</h2>
+
+        <div class="card-grid">
+          <div class="card">
+            <span class="tag red">1</span>
+            <h3>Confundir endereço com conteúdo</h3>
+            <p>É o erro número um da MVN. <code>LD X</code> traz o <em>conteúdo</em> de X para o acumulador; <code>LV X</code> traz o <em>número</em> X. Quase todo bug de programa em montagem nasce aqui, e quase toda questão de prova testa isso em algum item.</p>
+          </div>
+          <div class="card">
+            <span class="tag red">2</span>
+            <h3>Esquecer que a instrução ocupa dois bytes</h3>
+            <p>A MVN endereça byte a byte, mas cada instrução ocupa dois. O contador de instrução anda de 2 em 2, e o contador de posição do montador também. Somar 1 em vez de 2 ao caminhar por uma tabela é o segundo bug mais comum.</p>
+          </div>
+          <div class="card">
+            <span class="tag amber">3</span>
+            <h3>Tratar o montador como "fácil"</h3>
+            <p>A primeira passagem parece trivial até aparecer a <b>referência adiante</b>: um rótulo usado antes de ser definido. É exatamente por causa dela que existem duas passagens — e é o ponto que separa quem entendeu de quem decorou.</p>
+          </div>
+          <div class="card">
+            <span class="tag amber">4</span>
+            <h3>Achar que relocação é detalhe</h3>
+            <p>Nem todo campo de endereço deve ser corrigido quando o módulo muda de lugar: constantes não, endereços sim. Decidir <em>o que</em> relocar é o conteúdo do módulo 05 e cai sempre.</p>
+          </div>
+          <div class="card">
+            <span class="tag">5</span>
+            <h3>Deixar o EP para a 14<sup>a</sup> semana</h3>
+            <p>São quatro aulas e a P2 está três semanas depois. O EP feito na última aula sai capenga e come o tempo de estudo da prova que vale 60% da nota.</p>
+          </div>
+          <div class="card">
+            <span class="tag">6</span>
+            <h3>Estudar teoria e laboratório separados</h3>
+            <p>O laboratório implementa o que o JJ acabou de dar. Quem só olha o laboratório na véspera da aula perde o encaixe — e é esse encaixe que a prova de teoria cobra, porque ela pergunta <em>por quê</em>, não só <em>como</em>.</p>
+          </div>
+        </div>
+      </section>
+
+    </main>
+
+    <footer>
+      <div class="src-legend">
+        <span><i class="k-prof"></i> datas, horários, divisão de turmas e regra de avaliação: reunião de apresentação com o Prof. Higor</span>
+        <span><i class="k-ext"></i> conteúdo técnico, ordem dos módulos e comentários: escritos aqui, a conferir com o material oficial do Prof. JJ</span>
+      </div>
+      <p class="foot-note">PCS3616 · Sistemas de Programação — Escola Politécnica da USP · guia não oficial</p>
+    </footer>
+
+  </div>
+</div>
+
+<script src="script.js"></script>
+</body>
+</html>

@@ -1,0 +1,396 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Módulo 04 · Montadores I e II — PCS3616</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="estilo.css">
+</head>
+<body>
+
+<div class="grid-overlay"></div>
+<div class="app-shell">
+
+  <aside class="sidebar">
+    <div class="brand"><a href="index.html">PCS 3616</a></div>
+    <div class="brand-sub">Sistemas de Programação<br>Escola Politécnica da USP<br>Prof. João José Neto (teoria)<br>Prof. Higor Amario de Souza (lab)</div>
+    <nav id="sidebarNav"></nav>
+  </aside>
+
+  <div class="content-col">
+
+    <nav class="topbar" id="top">
+      <div class="crumb-group">
+        <button class="menu-toggle" id="menuToggle" aria-label="Abrir/fechar menu" aria-expanded="true">
+          <span></span><span></span><span></span>
+        </button>
+        <span class="crumb">Módulo 04 · Montadores I e II</span>
+      </div>
+      <div class="tabs">
+        <a href="#problema">O problema</a>
+        <a href="#duas">Por que duas passagens</a>
+        <a href="#p1">1ª passagem</a>
+        <a href="#p2">2ª passagem</a>
+        <a href="#exemplo">Montagem à mão</a>
+        <a href="#objeto">Módulo objeto</a>
+        <a href="#uma">Uma passagem só</a>
+        <a href="#codigo">Implementação</a>
+      </div>
+    </nav>
+
+    <header class="hero solo">
+      <div class="hero-text">
+        <div class="eyebrow">Módulo 04 · o primeiro tradutor</div>
+        <h1><span class="tone-a">O montador existe por causa de um problema só:</span> <span class="tone-b">a referência adiante.</span></h1>
+        <p class="hero-sub">Traduzir <code>LD</code> para <code>/8</code> é uma consulta a tabela e não precisaria de nada sofisticado. O que obriga a arquitetura de duas passagens é outra coisa: na linha 3 você escreve <code>JZ FIM</code> e <code>FIM</code> só vai ser definido na linha 40. O montador precisa <b>saber o valor de um símbolo antes de tê-lo visto</b> — e a única saída honesta é ler o programa duas vezes. Este é o módulo mais implementado da disciplina e o que o EP costuma cobrar.</p>
+        <div class="hero-meta">
+          <span><b>Aula 9</b>2 passos, absolutos</span>
+          <span><b>Aula 10</b>1 passo, absolutos</span>
+          <span><b>Cai na</b>P1</span>
+          <span><b>Entrada</b>texto em linguagem de montagem</span>
+          <span><b>Saída</b>módulo objeto + listagem</span>
+          <span><b>Estrutura central</b>tabela de símbolos</span>
+        </div>
+      </div>
+    </header>
+
+    <main>
+
+      <!-- ============================================ -->
+      <section class="panel" id="problema">
+        <div class="eyebrow">O que ele faz</div>
+        <h2>Três tarefas, não uma</h2>
+        <p>"Montar" costuma ser descrito como traduzir mnemônico em código, mas isso é só a primeira das três coisas — e a mais fácil.</p>
+
+        <div class="card-grid three">
+          <div class="card">
+            <span class="tag">1 · tradução</span>
+            <h3>Mnemônico → código</h3>
+            <p>Consulta a uma <b>tabela fixa</b>, embutida no montador: <code>LD</code> é <code>/8</code>, <code>MM</code> é <code>/9</code>. Não depende do programa que está sendo montado.</p>
+          </div>
+          <div class="card">
+            <span class="tag amber">2 · alocação</span>
+            <h3>Decidir onde cada coisa mora</h3>
+            <p>O <b>contador de posição</b> anda conforme o tamanho do que cada linha gera: 2 para instrução, 2 para <code>K</code>, N para <code>$</code>, zero para <code>@</code> e <code>#</code>. É o montador que define o layout do programa.</p>
+          </div>
+          <div class="card">
+            <span class="tag teal">3 · resolução</span>
+            <h3>Rótulo → endereço</h3>
+            <p>Consulta a uma <b>tabela construída durante a montagem</b>. É aqui que mora a dificuldade, porque a tabela só fica completa quando o fonte acaba.</p>
+          </div>
+        </div>
+
+        <div class="callout">
+          <b>A distinção entre as duas tabelas é conceito de prova.</b> A <em>tabela de mnemônicos</em> (ou de instruções) é estática, parte do montador, igual para todo programa. A <em>tabela de símbolos</em> é dinâmica, construída para cada montagem, e é descartada no fim — exceto a parte que vira informação de ligação no módulo objeto.
+        </div>
+      </section>
+
+      <!-- ============================================ -->
+      <section class="panel" id="duas">
+        <div class="eyebrow">Aula 9 · 28/01 · a razão</div>
+        <h2>Referência adiante: o problema que define a arquitetura</h2>
+        <p>Olhe esta sequência, que é o começo de praticamente qualquer programa com laço:</p>
+
+        <div class="asmblock"><span class="hx">/000</span>  <span class="lb">INICIO</span>  <span class="op">LD</span>  <span class="ar">X</span>       <span class="cm">; X ainda não foi definido      <-- referência adiante</span>
+<span class="hx">/002</span>          <span class="op">JZ</span>  <span class="ar">FIM</span>     <span class="cm">; FIM ainda não foi definido    <-- referência adiante</span>
+<span class="hx">/004</span>          <span class="op">JP</span>  <span class="ar">INICIO</span>  <span class="cm">; INICIO já é conhecido         <-- referência para trás, OK</span>
+<span class="hx">/006</span>  <span class="lb">FIM</span>     <span class="op">HM</span>  <span class="hx">/000</span>
+<span class="hx">/008</span>  <span class="lb">X</span>       <span class="ps">K</span>   <span class="hx">/0007</span></div>
+
+        <p>Na linha 1 o montador precisa emitir <code>/8</code> seguido do endereço de <code>X</code>. Ele não o conhece. Tem três saídas possíveis, e a disciplina discute as três:</p>
+
+        <div class="table-wrap">
+          <table class="ntable">
+            <thead>
+              <tr><th>Estratégia</th><th>Como resolve</th><th>Custo</th></tr>
+            </thead>
+            <tbody>
+              <tr class="hl"><td class="txt"><b>Duas passagens</b></td><td class="txt">lê tudo uma vez só para descobrir endereços; lê de novo para gerar código</td><td class="txt">lê o fonte duas vezes; é a solução padrão e a mais simples de explicar</td></tr>
+              <tr><td class="txt"><b>Uma passagem com remendo</b></td><td class="txt">gera código com buraco e anota, numa lista de pendências, onde voltar para preencher</td><td class="txt">precisa de estrutura extra e de poder voltar atrás na saída</td></tr>
+              <tr><td class="txt"><b>Exigir definição antes do uso</b></td><td class="txt">proíbe a referência adiante na linguagem</td><td class="txt">inviável: impossibilita desvio para a frente, ou seja, qualquer <code>if</code></td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div class="callout trap">
+          <b>Não aceite a resposta "duas passagens porque é mais organizado".</b> A justificativa correta, e a que a prova quer, é: <em>o valor de um símbolo pode ser necessário antes de ser conhecido, e o único jeito de conhecê-lo é ter lido o fonte inteiro</em>. A primeira passagem existe exclusivamente para completar a tabela de símbolos.
+        </div>
+      </section>
+
+      <!-- ============================================ -->
+      <section class="panel" id="p1">
+        <div class="eyebrow">Passagem 1</div>
+        <h2>Descobrir onde tudo mora</h2>
+        <p>A primeira passagem <b>não gera código</b>. Ela só faz o contador de posição andar e anota rótulos. É curta e, se você a escreveu com mais de umas poucas dezenas de linhas, provavelmente está fazendo trabalho da segunda.</p>
+
+        <div class="solve-step">
+          <span class="step-num">1</span>
+          <div class="step-body">
+            <span class="step-title">Inicializa o contador de posição</span>
+            <p>Começa em zero, ou no valor dado pelo primeiro <code>@</code>.</p>
+          </div>
+        </div>
+        <div class="solve-step">
+          <span class="step-num">2</span>
+          <div class="step-body">
+            <span class="step-title">Para cada linha: se tem rótulo, grava</span>
+            <p>Insere na tabela de símbolos o par <code>(nome, contador de posição atual)</code>. Se o nome já existir, é erro de <b>símbolo duplicado</b> — e é o montador que precisa detectá-lo, porque a máquina não tem como.</p>
+          </div>
+        </div>
+        <div class="solve-step">
+          <span class="step-num">3</span>
+          <div class="step-body">
+            <span class="step-title">Avança o contador conforme o tamanho gerado</span>
+            <p>Instrução: +2. <code>K</code>: +2. <code>$ N</code>: +N. <code>@ X</code>: o contador <b>passa a valer X</b>. <code>#</code>, <code>&gt;</code>, <code>&lt;</code>: +0.</p>
+          </div>
+        </div>
+        <div class="solve-step">
+          <span class="step-num">4</span>
+          <div class="step-body">
+            <span class="step-title">Ao chegar no <code>#</code>, para</span>
+            <p>A tabela de símbolos está completa. Nenhum byte de código foi produzido ainda.</p>
+          </div>
+        </div>
+
+        <div class="callout">
+          <b>O contador de posição não é o CI.</b> O CI é da máquina, em tempo de execução. O contador de posição é do montador, em tempo de montagem. Eles coincidem numericamente quando o programa é carregado no endereço em que foi montado — e deixam de coincidir no momento em que entra relocação (módulo 05). Confundir os dois é erro conceitual grave em prova.
+        </div>
+      </section>
+
+      <!-- ============================================ -->
+      <section class="panel" id="p2">
+        <div class="eyebrow">Passagem 2</div>
+        <h2>Gerar o código</h2>
+        <p>A segunda passagem repete o percurso — <b>com o contador de posição reiniciado do mesmo jeito</b> — e agora emite bytes. Esse reinício é fonte de bug: se a primeira passagem alterou o estado de alguma coisa e a segunda não repetir exatamente a mesma caminhada, os endereços saem deslocados.</p>
+
+        <div class="pass-grid">
+          <div class="card">
+            <span class="tag">Para cada instrução</span>
+            <h3>código &lt;&lt; 12 | endereço</h3>
+            <p>Busca o mnemônico na tabela fixa, busca o operando na tabela de símbolos (ou converte o número literal), junta os dois campos e emite dois bytes.</p>
+          </div>
+          <div class="card">
+            <span class="tag amber">Para cada pseudo-instrução</span>
+            <h3>age, não emite</h3>
+            <p><code>K</code> emite o valor. <code>$</code> avança sem emitir conteúdo definido. <code>@</code> muda o endereço de montagem — o que, no módulo objeto, vira um novo registro de endereço. <code>#</code> encerra e registra o ponto de entrada.</p>
+          </div>
+        </div>
+
+        <h3 style="margin-top:1.6rem">Os erros que só a 2<sup>a</sup> passagem detecta</h3>
+        <div class="table-wrap">
+          <table class="ntable">
+            <thead>
+              <tr><th>Erro</th><th>Quando aparece</th><th>O que o montador faz</th></tr>
+            </thead>
+            <tbody>
+              <tr class="hl"><td class="txt"><b>símbolo indefinido</b></td><td class="txt">2<sup>a</sup> passagem: o operando não está na tabela</td><td class="txt">reporta a linha; não há código possível a emitir</td></tr>
+              <tr><td class="txt"><b>símbolo duplicado</b></td><td class="txt">1<sup>a</sup> passagem: o rótulo já existia</td><td class="txt">reporta; a segunda definição seria ambígua</td></tr>
+              <tr><td class="txt"><b>operação inexistente</b></td><td class="txt">qualquer passagem</td><td class="txt">reporta; mas atenção: na 1<sup>a</sup> ele ainda precisa <em>adivinhar o tamanho</em> para não desalinhar tudo</td></tr>
+              <tr><td class="txt"><b>endereço fora de 12 bits</b></td><td class="txt">2<sup>a</sup> passagem</td><td class="txt">reporta; o campo não comporta o valor</td></tr>
+              <tr><td class="txt"><b>uso externo não declarado</b></td><td class="txt">2<sup>a</sup> passagem, em montagem para ligação</td><td class="txt">ou é erro, ou vira pendência para o ligador</td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div class="callout warn">
+          <b>Detalhe de implementação que derruba EP:</b> quando a operação é desconhecida na primeira passagem, o montador não sabe quanto somar ao contador de posição. Se ele somar zero, todos os rótulos seguintes ficam errados e o programa gera uma cascata de erros falsos. A saída usual é supor o tamanho padrão (2) e seguir, reportando o erro — assim a listagem de erros continua útil.
+        </div>
+      </section>
+
+      <!-- ============================================ -->
+      <section class="panel" id="exemplo">
+        <div class="eyebrow">Na prática</div>
+        <h2>Montagem à mão, passo a passo</h2>
+        <p>Este é o exercício que mais aparece em prova: dado um fonte curto, preencher a tabela de símbolos e produzir o código. Faça-o algumas vezes no papel até ficar mecânico.</p>
+
+        <div class="asmblock">        <span class="ps">@</span>   <span class="hx">/100</span>
+
+<span class="lb">INI</span>     <span class="op">LD</span>  <span class="ar">A</span>
+        <span class="op">+</span>   <span class="ar">B</span>
+        <span class="op">MM</span>  <span class="ar">C</span>
+        <span class="op">JZ</span>  <span class="ar">FIM</span>
+        <span class="op">JP</span>  <span class="ar">INI</span>
+<span class="lb">FIM</span>     <span class="op">HM</span>  <span class="hx">/000</span>
+<span class="lb">A</span>       <span class="ps">K</span>   <span class="hx">/0005</span>
+<span class="lb">B</span>       <span class="ps">K</span>   <span class="hx">/0003</span>
+<span class="lb">C</span>       <span class="ps">$</span>   <span class="hx">/002</span>
+
+        <span class="ps">#</span>   <span class="ar">INI</span></div>
+
+        <button class="sol-btn" data-closed="Ver a 1ª passagem (tabela de símbolos)">Ver a 1ª passagem (tabela de símbolos)</button>
+        <div class="proof-block">
+          <p>O contador de posição começa em <code>/100</code> por causa do <code>@</code>. Cada instrução e cada <code>K</code> somam 2; o <code>$ /002</code> soma 2; <code>#</code> soma 0.</p>
+          <div class="table-wrap">
+            <table class="ntable">
+              <thead><tr><th>Contador</th><th>Linha</th><th>Rótulo gravado</th></tr></thead>
+              <tbody>
+                <tr><td>/100</td><td class="txt">LD A</td><td class="txt"><b>INI = /100</b></td></tr>
+                <tr><td>/102</td><td class="txt">+ B</td><td class="txt">—</td></tr>
+                <tr><td>/104</td><td class="txt">MM C</td><td class="txt">—</td></tr>
+                <tr><td>/106</td><td class="txt">JZ FIM</td><td class="txt">—</td></tr>
+                <tr><td>/108</td><td class="txt">JP INI</td><td class="txt">—</td></tr>
+                <tr class="hl"><td>/10A</td><td class="txt">HM /000</td><td class="txt"><b>FIM = /10A</b></td></tr>
+                <tr class="hl"><td>/10C</td><td class="txt">K /0005</td><td class="txt"><b>A = /10C</b></td></tr>
+                <tr class="hl"><td>/10E</td><td class="txt">K /0003</td><td class="txt"><b>B = /10E</b></td></tr>
+                <tr class="hl"><td>/110</td><td class="txt">$ /002</td><td class="txt"><b>C = /110</b></td></tr>
+                <tr><td>/112</td><td class="txt"># INI</td><td class="txt">— (entrada = /100)</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <p class="dim">Repare que <code>INI</code> e <code>FIM</code> foram usados antes de existirem na tabela: é exatamente por isso que esta passagem precisa terminar antes de qualquer geração de código.</p>
+        </div>
+
+        <button class="sol-btn" data-closed="Ver a 2ª passagem (código gerado)">Ver a 2ª passagem (código gerado)</button>
+        <div class="proof-block">
+          <div class="asmblock"><span class="hx">/100</span>  <span class="hx">810C</span>   <span class="op">LD</span> <span class="ar">A</span>      <span class="cm">; /8 . A=/10C</span>
+<span class="hx">/102</span>  <span class="hx">410E</span>   <span class="op">+</span>  <span class="ar">B</span>      <span class="cm">; /4 . B=/10E</span>
+<span class="hx">/104</span>  <span class="hx">9110</span>   <span class="op">MM</span> <span class="ar">C</span>      <span class="cm">; /9 . C=/110</span>
+<span class="hx">/106</span>  <span class="hx">110A</span>   <span class="op">JZ</span> <span class="ar">FIM</span>    <span class="cm">; /1 . FIM=/10A</span>
+<span class="hx">/108</span>  <span class="hx">0100</span>   <span class="op">JP</span> <span class="ar">INI</span>    <span class="cm">; /0 . INI=/100</span>
+<span class="hx">/10A</span>  <span class="hx">C000</span>   <span class="op">HM</span> <span class="hx">/000</span>
+<span class="hx">/10C</span>  <span class="hx">0005</span>   <span class="ps">K</span>  <span class="hx">/0005</span>
+<span class="hx">/10E</span>  <span class="hx">0003</span>   <span class="ps">K</span>  <span class="hx">/0003</span>
+<span class="hx">/110</span>  <span class="cm">(reservado)</span>  <span class="ps">$</span> <span class="hx">/002</span></div>
+          <p>Note que <code>/110</code> <b>não tem conteúdo definido</b>: a área reservada por <code>$</code> entra no módulo objeto como espaço, não como dado. O que estiver lá na hora da execução é o que a carga anterior tiver deixado — e é por isso que o programa zera <code>C</code> antes de usá-la, se quiser garantia.</p>
+        </div>
+
+        <div class="callout">
+          <b>Treino de prova:</b> refaça este exemplo movendo o <code>@ /100</code> para <code>@ /200</code>. Todos os rótulos somam <code>/100</code>, todos os campos de endereço das instruções mudam, e os códigos de operação não mudam nenhum. Essa observação — <em>quais campos mudam quando o programa muda de lugar</em> — é literalmente a definição de relocação, e é o módulo 05.
+        </div>
+      </section>
+
+      <!-- ============================================ -->
+      <section class="panel" id="objeto">
+        <div class="eyebrow">A saída</div>
+        <h2>O módulo objeto e a listagem</h2>
+        <p>O montador produz <b>duas</b> saídas, com públicos diferentes: uma para a máquina e outra para você.</p>
+
+        <div class="card-grid">
+          <div class="card">
+            <span class="tag">Para a máquina</span>
+            <h3>Módulo objeto</h3>
+            <p>Os bytes gerados, com os endereços em que devem ser colocados, mais as informações que o ligador e o carregador precisam: ponto de entrada, tamanho, tabela de definições, tabela de usos, e o que é relocável.</p>
+          </div>
+          <div class="card">
+            <span class="tag teal">Para o humano</span>
+            <h3>Listagem</h3>
+            <p>O fonte lado a lado com o endereço e o código gerado de cada linha, mais a tabela de símbolos e a lista de erros. É a ferramenta de depuração número um — e é exatamente a tabela que você preencheu à mão acima.</p>
+          </div>
+        </div>
+
+        <div class="callout warn">
+          <b>O formato exato do módulo objeto é definido pelo enunciado.</b> Não existe um formato canônico de MVN que valha para todo material: alguns usam texto com registros tipados, outros binário. Antes de escrever uma linha do EP, fixe o formato e escreva primeiro o <em>leitor</em> dele — assim você testa o montador contra o carregador desde o primeiro dia.
+        </div>
+      </section>
+
+      <!-- ============================================ -->
+      <section class="panel" id="uma">
+        <div class="eyebrow">Aula 10 · 16/02</div>
+        <h2>Montadores II — uma passagem só</h2>
+        <p>Esta é uma aula inteira do cronograma, não uma nota de rodapé: dá para montar lendo o fonte uma vez só, e a disciplina dedica um encontro a isso. A ideia é emitir o código com um <b>buraco</b> onde o endereço iria e manter, para cada símbolo ainda indefinido, uma <b>lista de lugares a corrigir</b>.</p>
+
+        <div class="solve-step">
+          <span class="step-num">A</span>
+          <div class="step-body">
+            <span class="step-title">Símbolo ainda desconhecido</span>
+            <p>Emite a instrução com endereço zero e acrescenta a posição recém-emitida à lista de pendências daquele símbolo.</p>
+          </div>
+        </div>
+        <div class="solve-step">
+          <span class="step-num">B</span>
+          <div class="step-body">
+            <span class="step-title">Símbolo finalmente definido</span>
+            <p>Grava o valor na tabela e percorre a lista de pendências, corrigindo cada posição já emitida.</p>
+          </div>
+        </div>
+        <div class="solve-step">
+          <span class="step-num">C</span>
+          <div class="step-body">
+            <span class="step-title">Fim do fonte</span>
+            <p>Se sobrou alguma lista de pendências não vazia, aqueles símbolos são <b>indefinidos</b> — e o erro é reportado aqui, no fim, e não na linha em que foi usado.</p>
+          </div>
+        </div>
+
+        <div class="callout">
+          <b>Por que isso importa além da curiosidade:</b> essa técnica de "emitir com buraco e remendar depois" é a <em>mesma</em> que o ligador usa para símbolos externos e que o carregador relocador usa para endereços. Entender uma é entender as três. Em prova, saber comparar as duas arquiteturas — custo de leitura dupla contra custo de estrutura de pendências — é resposta completa.
+        </div>
+      </section>
+
+      <!-- ============================================ -->
+      <section class="panel" id="codigo">
+        <div class="eyebrow">Implementação</div>
+        <h2>O esqueleto que cabe numa aula de laboratório</h2>
+        <p>Escrito aqui em Python por ser a linguagem usual do laboratório. O ponto não é o código pronto — é a <b>forma</b>: duas varreduras sobre a mesma lista de linhas, com o contador de posição reiniciado identicamente.</p>
+
+        <div class="pyblock"><span class="cm"># tabela fixa: faz parte do montador, nao do programa montado</span>
+OPS = {<span class="st">'JP'</span>:<span class="nu">0x0</span>, <span class="st">'JZ'</span>:<span class="nu">0x1</span>, <span class="st">'JN'</span>:<span class="nu">0x2</span>, <span class="st">'LV'</span>:<span class="nu">0x3</span>,
+       <span class="st">'+'</span> :<span class="nu">0x4</span>, <span class="st">'-'</span> :<span class="nu">0x5</span>, <span class="st">'*'</span> :<span class="nu">0x6</span>, <span class="st">'/'</span> :<span class="nu">0x7</span>,
+       <span class="st">'LD'</span>:<span class="nu">0x8</span>, <span class="st">'MM'</span>:<span class="nu">0x9</span>, <span class="st">'SC'</span>:<span class="nu">0xA</span>, <span class="st">'RS'</span>:<span class="nu">0xB</span>,
+       <span class="st">'HM'</span>:<span class="nu">0xC</span>, <span class="st">'GD'</span>:<span class="nu">0xD</span>, <span class="st">'PD'</span>:<span class="nu">0xE</span>, <span class="st">'OS'</span>:<span class="nu">0xF</span>}
+
+<span class="kw">def</span> <span class="fn">tamanho</span>(op, arg):
+    <span class="kw">if</span> op <span class="kw">in</span> OPS <span class="kw">or</span> op == <span class="st">'K'</span>: <span class="kw">return</span> <span class="nu">2</span>
+    <span class="kw">if</span> op == <span class="st">'$'</span>:                <span class="kw">return</span> valor(arg)
+    <span class="kw">return</span> <span class="nu">0</span>                      <span class="cm"># @, #, &gt;, &lt;</span>
+
+<span class="cm"># ---------- 1a passagem: so descobre enderecos ----------</span>
+<span class="kw">def</span> <span class="fn">passagem1</span>(linhas):
+    simbolos, cp = {}, <span class="nu">0</span>
+    <span class="kw">for</span> rot, op, arg <span class="kw">in</span> linhas:
+        <span class="kw">if</span> op == <span class="st">'@'</span>:
+            cp = valor(arg)
+        <span class="kw">if</span> rot:
+            <span class="kw">if</span> rot <span class="kw">in</span> simbolos: erro(<span class="st">'simbolo duplicado'</span>, rot)
+            simbolos[rot] = cp          <span class="cm"># o rotulo vale o CP ATUAL</span>
+        cp += tamanho(op, arg)
+    <span class="kw">return</span> simbolos
+
+<span class="cm"># ---------- 2a passagem: gera codigo ----------</span>
+<span class="kw">def</span> <span class="fn">passagem2</span>(linhas, simbolos):
+    saida, cp = [], <span class="nu">0</span>
+    <span class="kw">for</span> rot, op, arg <span class="kw">in</span> linhas:
+        <span class="kw">if</span> op == <span class="st">'@'</span>: cp = valor(arg); <span class="kw">continue</span>
+        <span class="kw">if</span> op == <span class="st">'#'</span>: entrada = resolve(arg, simbolos); <span class="kw">break</span>
+        <span class="kw">if</span> op == <span class="st">'K'</span>:
+            saida.append((cp, valor(arg)))
+        <span class="kw">elif</span> op <span class="kw">in</span> OPS:
+            end = resolve(arg, simbolos)        <span class="cm"># erro aqui = simbolo indefinido</span>
+            saida.append((cp, OPS[op] &lt;&lt; <span class="nu">12</span> | end &amp; <span class="nu">0xFFF</span>))
+        cp += tamanho(op, arg)
+    <span class="kw">return</span> saida, entrada</div>
+
+        <div class="callout trap">
+          <b>Os três bugs que aparecem sempre neste código:</b> (1) a segunda passagem esquecer de tratar <code>@</code> e começar a emitir no endereço errado; (2) <code>$</code> somar 1 em vez do número de bytes pedido; (3) <code>resolve</code> aceitar um literal numérico e um símbolo com a mesma função, mas tratar <code>/010</code> como decimal. Teste os três de propósito antes de confiar no montador.
+        </div>
+
+        <div class="callout">
+          <b>Como testar sem depender do resto:</b> monte um fonte conhecido e compare byte a byte com a montagem feita à mão — o exemplo da seção anterior serve de caso de teste pronto. Depois alimente o simulador da MVN com a saída e veja o programa rodar. Montador que gera código e simulador que executa são as duas metades que o EP costuma juntar.
+        </div>
+      </section>
+
+      <a class="next-module" href="modulo-05.html">
+        <span>
+          <span class="nm-label">Próximo módulo</span>
+          <span class="nm-title">05 · Relocáveis e modularidade</span>
+        </span>
+        <span class="nm-arrow">→</span>
+      </a>
+
+    </main>
+
+    <footer>
+      <div class="src-legend">
+        <span><i class="k-prof"></i> recorte da disciplina: reunião de apresentação</span>
+        <span><i class="k-ext"></i> algoritmo, exemplos montados e código: escritos aqui, a conferir com a apostila do Prof. JJ e com o enunciado do laboratório</span>
+      </div>
+      <p class="foot-note">PCS3616 · Módulo 04 — Montadores I e II</p>
+    </footer>
+
+  </div>
+</div>
+
+<script src="script.js"></script>
+</body>
+</html>

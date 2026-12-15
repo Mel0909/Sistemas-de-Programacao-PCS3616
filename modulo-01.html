@@ -1,0 +1,351 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Módulo 01 · A máquina de Von Neumann — PCS3616</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="estilo.css">
+</head>
+<body>
+
+<div class="grid-overlay"></div>
+<div class="app-shell">
+
+  <aside class="sidebar">
+    <div class="brand"><a href="index.html">PCS 3616</a></div>
+    <div class="brand-sub">Sistemas de Programação<br>Escola Politécnica da USP<br>Prof. João José Neto (teoria)<br>Prof. Higor Amario de Souza (lab)</div>
+    <nav id="sidebarNav"></nav>
+  </aside>
+
+  <div class="content-col">
+
+    <nav class="topbar" id="top">
+      <div class="crumb-group">
+        <button class="menu-toggle" id="menuToggle" aria-label="Abrir/fechar menu" aria-expanded="true">
+          <span></span><span></span><span></span>
+        </button>
+        <span class="crumb">Módulo 01 · A máquina de Von Neumann</span>
+      </div>
+      <div class="tabs">
+        <a href="#ideia">A ideia</a>
+        <a href="#partes">As partes</a>
+        <a href="#ciclo">O ciclo</a>
+        <a href="#formato">Formato da instrução</a>
+        <a href="#isa">As 16 instruções</a>
+        <a href="#memoria">Memória</a>
+        <a href="#consequencias">Consequências</a>
+        <a href="#checar">O que checar</a>
+      </div>
+    </nav>
+
+    <header class="hero solo">
+      <div class="hero-text">
+        <div class="eyebrow">Módulo 01 · a base de tudo</div>
+        <h1><span class="tone-a">Programa e dado são a mesma coisa.</span> <span class="tone-b">Todo o resto é consequência disso.</span></h1>
+        <p class="hero-sub">A decisão de arquitetura que define a máquina de Von Neumann é guardar <b>instruções e dados na mesma memória, no mesmo formato</b>. Isso é o que permite que um programa escreva outro programa — e é por isso que montador, ligador, carregador e compilador podem existir. Antes de qualquer detalhe de instrução, guarde esta frase: nesta disciplina, "programa" é apenas um arranjo de números que, por acaso, alguém resolveu buscar com o contador de instrução.</p>
+        <div class="hero-meta">
+          <span><b>Aulas</b>1 a 3 · 12 e 14/01</span>
+          <span><b>Cai na</b>P1</span>
+          <span><b>Memória</b>4096 bytes · endereços /000 a /FFF</span>
+          <span><b>Instrução</b>16 bits = 2 bytes</span>
+          <span><b>Códigos de operação</b>16 (4 bits)</span>
+        </div>
+      </div>
+    </header>
+
+    <main>
+
+      <!-- ============================================ -->
+      <section class="panel" id="ideia">
+        <div class="eyebrow">O conceito</div>
+        <h2>Por que "Von Neumann" é um recorte e não um detalhe histórico</h2>
+        <p>Uma máquina de programa armazenado tem quatro características que importam para esta disciplina:</p>
+
+        <div class="card-grid">
+          <div class="card">
+            <span class="tag">1</span>
+            <h3>Memória única</h3>
+            <p>Instruções e dados dividem o mesmo espaço de endereços. Não existe uma marca no byte dizendo "sou instrução". O que faz um byte ser instrução é <b>o contador de instrução apontar para ele</b>.</p>
+          </div>
+          <div class="card">
+            <span class="tag">2</span>
+            <h3>Execução sequencial</h3>
+            <p>O contador de instrução avança sozinho. Desvios são a exceção, não a regra — e por isso todo desvio custa uma instrução explícita.</p>
+          </div>
+          <div class="card">
+            <span class="tag">3</span>
+            <h3>Um acumulador</h3>
+            <p>Na MVN, quase toda operação tem o acumulador como um dos operandos, implícito. <code>+ X</code> significa <code>AC ← AC + conteúdo(X)</code>. Isso simplifica o formato da instrução: basta <em>um</em> endereço.</p>
+          </div>
+          <div class="card">
+            <span class="tag red">4</span>
+            <h3>Nada é protegido</h3>
+            <p>Um programa pode escrever em cima de si mesmo, da tabela de dados ou do carregador que o trouxe. Não há MMU, não há modo usuário. Tudo que o módulo 08 chama de "sistema operacional" existe para pôr ordem nisso — por convenção, não por hardware.</p>
+          </div>
+        </div>
+
+        <div class="callout">
+          <b>A pergunta que o curso responde:</b> se a memória começa zerada, como é que algo chega a rodar? A resposta não é um truque de hardware — é uma sequência de programas cada vez mais capazes, cada um carregado pelo anterior. O módulo 05 fecha essa cadeia com o <em>bootstrap</em>.
+        </div>
+      </section>
+
+      <!-- ============================================ -->
+      <section class="panel" id="partes">
+        <div class="eyebrow">Anatomia</div>
+        <h2>As partes da MVN</h2>
+        <p>Do ponto de vista de quem programa, a MVN tem <b>dois</b> registradores que interessam. Os demais existem dentro do ciclo de busca e nunca aparecem num programa em linguagem de montagem.</p>
+
+        <div class="table-wrap">
+          <table class="ntable">
+            <thead>
+              <tr><th>Registrador</th><th>Largura</th><th>Papel</th><th>Visível ao programa?</th></tr>
+            </thead>
+            <tbody>
+              <tr class="hl"><td class="txt"><b>CI</b> — contador de instrução</td><td>12 bits</td><td class="txt">endereço da próxima instrução a buscar</td><td class="txt">sim, indiretamente (desvios o alteram)</td></tr>
+              <tr class="hl"><td class="txt"><b>AC</b> — acumulador</td><td>16 bits</td><td class="txt">operando implícito e destino de toda aritmética</td><td class="txt">sim, é o centro de tudo</td></tr>
+              <tr><td class="txt"><b>RI</b> — registrador de instrução</td><td>16 bits</td><td class="txt">guarda a instrução recém-buscada, para decodificar</td><td class="txt">não</td></tr>
+              <tr><td class="txt"><b>RE</b> — registrador de endereço</td><td>12 bits</td><td class="txt">endereço que vai para a memória</td><td class="txt">não</td></tr>
+              <tr><td class="txt"><b>RD</b> — registrador de dados</td><td>16 bits</td><td class="txt">o que entra ou sai da memória</td><td class="txt">não</td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div class="callout warn">
+          <b>Confira a nomenclatura na apostila.</b> Os papéis acima são os da arquitetura clássica e não mudam, mas as siglas usadas pelo Prof. JJ podem diferir (RE/RD aparecem em outros textos como MAR/MDR). Em prova, escreva o nome usado em aula.
+        </div>
+      </section>
+
+      <!-- ============================================ -->
+      <section class="panel" id="ciclo">
+        <div class="eyebrow">O motor</div>
+        <h2>O ciclo de busca e execução</h2>
+        <p>A máquina não faz outra coisa senão repetir estes passos até encontrar um <code>HM</code>. Tudo que você vai escrever no curso — simulador, interpretador, máquina virtual — é alguma versão deste laço.</p>
+
+        <div class="solve-step">
+          <span class="step-num">1</span>
+          <div class="step-body">
+            <span class="step-title">Busca</span>
+            <p>Lê os <b>dois bytes</b> a partir do endereço em CI e guarda em RI. Memória endereçada a byte, instrução de 16 bits: são dois acessos (ou um acesso de palavra, conforme a implementação).</p>
+          </div>
+        </div>
+        <div class="solve-step">
+          <span class="step-num">2</span>
+          <div class="step-body">
+            <span class="step-title">Incremento</span>
+            <p><code>CI ← CI + 2</code>, <b>antes</b> de executar. Essa ordem importa: quando um desvio escreve em CI, ele sobrescreve um valor que já foi incrementado — e é por isso que um desvio não precisa saber o tamanho da própria instrução.</p>
+          </div>
+        </div>
+        <div class="solve-step">
+          <span class="step-num">3</span>
+          <div class="step-body">
+            <span class="step-title">Decodificação</span>
+            <p>Separa os 4 bits mais significativos (código de operação) dos 12 restantes (endereço do operando). Em Python isso é literalmente <code>cod = instr &gt;&gt; 12</code> e <code>end = instr &amp; 0xFFF</code>.</p>
+          </div>
+        </div>
+        <div class="solve-step">
+          <span class="step-num">4</span>
+          <div class="step-body">
+            <span class="step-title">Execução</span>
+            <p>Um <code>switch</code> de 16 casos. Cada caso mexe em AC, em CI, na memória ou num dispositivo — nunca em mais de dois deles.</p>
+          </div>
+        </div>
+
+        <div class="pyblock"><span class="cm"># o laço inteiro da MVN, sem enfeite — guarde este esqueleto</span>
+<span class="kw">while</span> <span class="kw">not</span> parou:
+    instr = mem[ci] &lt;&lt; <span class="nu">8</span> | mem[ci + <span class="nu">1</span>]   <span class="cm"># 1. busca os dois bytes</span>
+    ci    = (ci + <span class="nu">2</span>) &amp; <span class="nu">0xFFF</span>              <span class="cm"># 2. incrementa ANTES de executar</span>
+    cod   = (instr &gt;&gt; <span class="nu">12</span>) &amp; <span class="nu">0xF</span>           <span class="cm"># 3. decodifica</span>
+    end   = instr &amp; <span class="nu">0xFFF</span>
+    executa(cod, end)                     <span class="cm"># 4. executa</span></div>
+
+        <div class="callout">
+          <b>Use o simulador da página inicial para ver isto acontecendo.</b> Clique em "Um passo" e acompanhe: a célula laranja é para onde CI aponta, a verde é a posição de memória que a instrução tocou. Repare no trecho em que o programa <em>reescreve a própria instrução do laço</em>.
+        </div>
+      </section>
+
+      <!-- ============================================ -->
+      <section class="panel" id="formato">
+        <div class="eyebrow">Codificação</div>
+        <h2>Formato da instrução</h2>
+        <p>Uma instrução da MVN é uma palavra de 16 bits dividida em dois campos. Essa divisão explica dois números que você vai repetir o semestre inteiro: <b>16 instruções possíveis</b> e <b>4096 bytes de memória</b>.</p>
+
+        <div class="bitfield">
+          <div class="bf-op">
+            <span class="bf-name">código de operação</span>
+            <span class="bf-val">4 bits</span>
+            <span class="bf-bits">bits 15–12 · 2⁴ = 16 instruções</span>
+          </div>
+          <div class="bf-ad">
+            <span class="bf-name">endereço do operando</span>
+            <span class="bf-val">12 bits</span>
+            <span class="bf-bits">bits 11–0 · 2¹² = 4096 endereços possíveis</span>
+          </div>
+        </div>
+
+        <p style="margin-top:1.3rem">Lendo um exemplo concreto do programa do simulador: a instrução gravada em <code>/004</code> é <code>/801E</code>.</p>
+
+        <div class="asmblock"><span class="hx">/801E</span>  =  <span class="hx">8</span> <span class="cm">(código)</span> + <span class="hx">01E</span> <span class="cm">(endereço)</span>
+       código <span class="hx">8</span>   -> <span class="op">LD</span>, "carrega no AC o conteúdo de"
+       endereço  -> <span class="ar">/01E</span>
+       portanto  -> <span class="op">LD</span> <span class="ar">/01E</span>   <span class="cm">AC recebe o que estiver em /01E</span></div>
+
+        <div class="callout trap">
+          <b>Onde isso vira pegadinha:</b> como o endereço tem 12 bits e a memória tem 4096 <em>bytes</em>, uma instrução pode apontar para qualquer byte — inclusive um byte ímpar, no meio de outra instrução. Nada no hardware impede. Em prova, "o que acontece se o programa desviar para um endereço ímpar?" é uma pergunta legítima, e a resposta é: a máquina busca dois bytes a partir dali e tenta interpretá-los como instrução, com resultado imprevisível mas perfeitamente determinístico.
+        </div>
+      </section>
+
+      <!-- ============================================ -->
+      <section class="panel" id="isa">
+        <div class="eyebrow">O repertório</div>
+        <h2>As 16 instruções</h2>
+        <p>Quatro famílias: desvio, aritmética, movimentação e controle/entrada-saída. Decore pela família, não pelo código numérico — o código você consulta.</p>
+
+        <div class="table-wrap">
+          <table class="ntable">
+            <thead>
+              <tr><th>Cód.</th><th>Mnem.</th><th>Nome</th><th>Efeito</th><th>Família</th></tr>
+            </thead>
+            <tbody>
+              <tr><td>/0</td><td class="txt"><b>JP</b></td><td class="txt">jump</td><td class="txt">CI ← end (desvio incondicional)</td><td class="txt">desvio</td></tr>
+              <tr><td>/1</td><td class="txt"><b>JZ</b></td><td class="txt">jump if zero</td><td class="txt">se AC = 0, CI ← end</td><td class="txt">desvio</td></tr>
+              <tr><td>/2</td><td class="txt"><b>JN</b></td><td class="txt">jump if negative</td><td class="txt">se AC &lt; 0, CI ← end</td><td class="txt">desvio</td></tr>
+              <tr class="hl"><td>/3</td><td class="txt"><b>LV</b></td><td class="txt">load value</td><td class="txt">AC ← end <b>(o número, não o conteúdo)</b></td><td class="txt">movimentação</td></tr>
+              <tr><td>/4</td><td class="txt"><b>+</b></td><td class="txt">add</td><td class="txt">AC ← AC + conteúdo(end)</td><td class="txt">aritmética</td></tr>
+              <tr><td>/5</td><td class="txt"><b>−</b></td><td class="txt">subtract</td><td class="txt">AC ← AC − conteúdo(end)</td><td class="txt">aritmética</td></tr>
+              <tr><td>/6</td><td class="txt"><b>*</b></td><td class="txt">multiply</td><td class="txt">AC ← AC × conteúdo(end)</td><td class="txt">aritmética</td></tr>
+              <tr><td>/7</td><td class="txt"><b>/</b></td><td class="txt">divide</td><td class="txt">AC ← AC ÷ conteúdo(end)</td><td class="txt">aritmética</td></tr>
+              <tr class="hl"><td>/8</td><td class="txt"><b>LD</b></td><td class="txt">load</td><td class="txt">AC ← conteúdo(end)</td><td class="txt">movimentação</td></tr>
+              <tr class="hl"><td>/9</td><td class="txt"><b>MM</b></td><td class="txt">move to memory</td><td class="txt">conteúdo(end) ← AC</td><td class="txt">movimentação</td></tr>
+              <tr><td>/A</td><td class="txt"><b>SC</b></td><td class="txt">subroutine call</td><td class="txt">guarda o retorno e desvia para end</td><td class="txt">desvio</td></tr>
+              <tr><td>/B</td><td class="txt"><b>RS</b></td><td class="txt">return from subroutine</td><td class="txt">volta ao ponto de chamada</td><td class="txt">desvio</td></tr>
+              <tr><td>/C</td><td class="txt"><b>HM</b></td><td class="txt">halt</td><td class="txt">para a máquina</td><td class="txt">controle</td></tr>
+              <tr><td>/D</td><td class="txt"><b>GD</b></td><td class="txt">get data</td><td class="txt">lê do dispositivo indicado para o AC</td><td class="txt">E/S</td></tr>
+              <tr><td>/E</td><td class="txt"><b>PD</b></td><td class="txt">put data</td><td class="txt">escreve o AC no dispositivo indicado</td><td class="txt">E/S</td></tr>
+              <tr><td>/F</td><td class="txt"><b>OS</b></td><td class="txt">operating system</td><td class="txt">chamada de serviço do sistema</td><td class="txt">controle</td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div class="callout warn">
+          <b>Três pontos para confirmar com o material do JJ:</b> (1) o mecanismo exato de <code>SC</code>/<code>RS</code> — onde o endereço de retorno é guardado; (2) como <code>GD</code> e <code>PD</code> identificam o dispositivo no campo de endereço; (3) quais serviços <code>OS</code> oferece. São os três pontos em que implementações de MVN mais divergem entre si, e o seu simulador precisa seguir a convenção da disciplina.
+        </div>
+
+        <div class="callout trap">
+          <b><code>LD</code> × <code>LV</code> é a distinção mais cobrada da disciplina inteira.</b> <code>LV /005</code> põe o número 5 no acumulador. <code>LD /005</code> põe no acumulador <em>o que estiver guardado no endereço /005</em>. A primeira é constante, a segunda é variável. Leia duas vezes qualquer linha sua que use uma das duas.
+        </div>
+      </section>
+
+      <!-- ============================================ -->
+      <section class="panel" id="memoria">
+        <div class="eyebrow">Memória</div>
+        <h2>Byte, palavra e o passo 2</h2>
+        <p>A MVN endereça <b>bytes</b>, mas instruções e valores inteiros ocupam <b>dois bytes</b>. Essa assimetria é a origem de uma classe inteira de bugs.</p>
+
+        <div class="card-grid">
+          <div class="card eq-block">
+            <h3>O que ocupa 1 byte</h3>
+            <p>Nada, na prática, dentro de um programa típico — mas a memória é contada em bytes, e endereços andam de 1 em 1 no espaço de endereçamento.</p>
+          </div>
+          <div class="card eq-block">
+            <h3>O que ocupa 2 bytes</h3>
+            <p>Toda instrução. Todo valor inteiro usado em aritmética. Toda entrada de tabela que você vai percorrer. Por isso o passo de um laço sobre tabela é <b>2</b>, não 1.</p>
+          </div>
+        </div>
+
+        <div class="asmblock"><span class="cm">; a tabela do simulador, em memória</span>
+<span class="hx">/01E</span>  <span class="hx">0003</span>   <span class="cm">; primeiro elemento</span>
+<span class="hx">/020</span>  <span class="hx">0005</span>   <span class="cm">; segundo   -> /01E + 2</span>
+<span class="hx">/022</span>  <span class="hx">0007</span>   <span class="cm">; terceiro  -> /020 + 2</span>
+<span class="hx">/024</span>  <span class="hx">0000</span>   <span class="cm">; sentinela</span></div>
+
+        <div class="callout">
+          <b>Regra prática:</b> em tudo que você escrever neste curso — programa em montagem, montador, carregador, simulador — pergunte-se a cada soma de endereço: "isto está em bytes ou em palavras?". Mantenha <b>sempre em bytes</b> e multiplique por 2 na hora de indexar, nunca o contrário.
+        </div>
+      </section>
+
+      <!-- ============================================ -->
+      <section class="panel" id="consequencias">
+        <div class="eyebrow">Consequências</div>
+        <h2>O que a arquitetura obriga o programador a fazer</h2>
+        <p>A MVN é deliberadamente pobre. Cada coisa que ela <em>não</em> tem força um idioma de programação que o curso cobra — e que, mais adiante, justifica a existência de compiladores.</p>
+
+        <div class="table-wrap">
+          <table class="ntable">
+            <thead>
+              <tr><th>O que falta</th><th>O que você faz no lugar</th><th>Onde isso reaparece</th></tr>
+            </thead>
+            <tbody>
+              <tr class="hl"><td class="txt">registrador de índice</td><td class="txt">modificar o campo de endereço da própria instrução, em memória</td><td class="txt">módulo 02 (idiomas) e módulo 05 (relocação faz a mesma conta)</td></tr>
+              <tr><td class="txt">pilha</td><td class="txt">guardar o endereço de retorno num lugar fixo por sub-rotina</td><td class="txt">módulo 02: por que não há recursão sem trabalho extra</td></tr>
+              <tr><td class="txt">mais de um registrador</td><td class="txt">usar a memória como área de rascunho, salvando o AC a cada passo</td><td class="txt">módulo 07: geração de código tem que decidir quando salvar</td></tr>
+              <tr><td class="txt">endereçamento indireto</td><td class="txt">de novo, automodificação</td><td class="txt">módulo 03: um interpretador em linguagem de alto nível não sofre disso</td></tr>
+              <tr><td class="txt">proteção de memória</td><td class="txt">disciplina e convenção</td><td class="txt">módulo 08: é literalmente o que o sistema operacional existe para dar</td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div class="callout">
+          <b>Automodificação não é gambiarra, é a tese da arquitetura.</b> Um programa que altera uma instrução sua está usando exatamente a propriedade que define Von Neumann: instrução é dado. Guarde esse argumento — ele é a resposta para "justifique" em questão de teoria, e é a ponte conceitual para o módulo 04, onde um programa (o montador) <em>escreve</em> outro programa.
+        </div>
+      </section>
+
+      <!-- ============================================ -->
+      <section class="panel" id="checar">
+        <div class="eyebrow">Antes de seguir</div>
+        <h2>O que você tem que conseguir fazer</h2>
+        <p>Checklist honesto: se algum item abaixo travar, volte antes de abrir o módulo 02, porque tudo lá em cima assume estes automatismos.</p>
+
+        <div class="card-grid three">
+          <div class="card">
+            <h3>Decodificar à mão</h3>
+            <p>Dado <code>/9014</code>, dizer em dois segundos: <code>MM /014</code>, "grava o AC no endereço /014".</p>
+          </div>
+          <div class="card">
+            <h3>Codificar à mão</h3>
+            <p>Dado <code>JZ /07A</code>, escrever <code>/107A</code> sem consultar tabela.</p>
+          </div>
+          <div class="card">
+            <h3>Simular três passos</h3>
+            <p>Com CI e AC em papel, executar três instruções de um trecho dado e dizer o valor final dos dois.</p>
+          </div>
+          <div class="card">
+            <h3>Explicar o incremento</h3>
+            <p>Por que CI é incrementado antes da execução, e o que quebraria se fosse depois.</p>
+          </div>
+          <div class="card">
+            <h3>Justificar o passo 2</h3>
+            <p>Por que percorrer uma tabela soma 2 e não 1 ao endereço.</p>
+          </div>
+          <div class="card">
+            <h3>Defender a automodificação</h3>
+            <p>Em três frases, por que ela é possível nesta arquitetura e impossível numa Harvard pura.</p>
+          </div>
+        </div>
+      </section>
+
+      <a class="next-module" href="modulo-02.html">
+        <span>
+          <span class="nm-label">Próximo módulo</span>
+          <span class="nm-title">02 · Linguagem simbólica absoluta</span>
+        </span>
+        <span class="nm-arrow">→</span>
+      </a>
+
+    </main>
+
+    <footer>
+      <div class="src-legend">
+        <span><i class="k-prof"></i> recorte da disciplina (máquina "vazia", carregadores, VMs, compiladores): reunião de apresentação</span>
+        <span><i class="k-ext"></i> arquitetura, repertório de instruções e exemplos: escritos aqui, a conferir com a apostila do Prof. JJ</span>
+      </div>
+      <p class="foot-note">PCS3616 · Módulo 01 — A máquina de Von Neumann</p>
+    </footer>
+
+  </div>
+</div>
+
+<script src="script.js"></script>
+</body>
+</html>

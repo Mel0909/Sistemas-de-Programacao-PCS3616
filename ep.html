@@ -1,0 +1,318 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>O EP · semanas 11 a 14 — PCS3616</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="estilo.css">
+</head>
+<body>
+
+<div class="grid-overlay"></div>
+<div class="app-shell">
+
+  <aside class="sidebar">
+    <div class="brand"><a href="index.html">PCS 3616</a></div>
+    <div class="brand-sub">Sistemas de Programação<br>Escola Politécnica da USP<br>Prof. João José Neto (teoria)<br>Prof. Higor Amario de Souza (lab)</div>
+    <nav id="sidebarNav"></nav>
+  </aside>
+
+  <div class="content-col">
+
+    <nav class="topbar" id="top">
+      <div class="crumb-group">
+        <button class="menu-toggle" id="menuToggle" aria-label="Abrir/fechar menu" aria-expanded="true">
+          <span></span><span></span><span></span>
+        </button>
+        <span class="crumb">O EP · semanas 11 a 14</span>
+      </div>
+      <div class="tabs">
+        <a href="#fatos">O que se sabe</a>
+        <a href="#antes">Antes da semana 11</a>
+        <a href="#arquitetura">Arquitetura</a>
+        <a href="#plano">As quatro aulas</a>
+        <a href="#testes">Testes</a>
+        <a href="#riscos">Riscos</a>
+        <a href="#checklist">Checklist final</a>
+      </div>
+    </nav>
+
+    <header class="hero solo">
+      <div class="hero-text">
+        <div class="eyebrow">EP · 70% da nota prática · 28% da nota final</div>
+        <h1><span class="tone-a">Quatro aulas para começar e terminar.</span> <span class="tone-b">Quem chega com as peças prontas, monta; quem não, escreve do zero.</span></h1>
+        <p class="hero-sub">O exercício-programa vai da 11<sup>a</sup> à 14<sup>a</sup> semana e, pela descrição dada na reunião, <b>consolida o conteúdo</b> — ou seja, junta num programa só o que as atividades semanais treinaram em separado. São pouco mais de seis horas de laboratório. Esta página é um plano de ataque: o que fazer antes, como quebrar o trabalho em quatro blocos e o que testar em cada um. Quando o enunciado sair, ele manda; até lá, o plano serve.</p>
+        <div class="hero-meta">
+          <span><b>Quando</b>semanas 11 a 14</span>
+          <span><b>Aulas</b>4 · ~100 min cada</span>
+          <span><b>Peso</b>70% da prática</span>
+        </div>
+      </div>
+    </header>
+
+    <main>
+
+      <!-- ============================================ -->
+      <section class="panel" id="fatos">
+        <div class="eyebrow">A base</div>
+        <h2>O que se sabe, e o que ainda não</h2>
+
+        <div class="pass-grid">
+          <div class="card">
+            <span class="tag teal">Confirmado na reunião</span>
+            <h3>Prazo, peso e propósito</h3>
+            <p>Quatro aulas de laboratório, da 11<sup>a</sup> à 14<sup>a</sup> semana, para <b>começar e terminar</b>. Vale 70% da nota prática. Serve para consolidar o conteúdo visto até ali.</p>
+          </div>
+          <div class="card">
+            <span class="tag red">Ainda em aberto</span>
+            <h3>O enunciado</h3>
+            <p>Qual programa exatamente, em que linguagem, qual formato de entrada e saída, se é individual ou em dupla, e como é a entrega. Nada disso foi dito — e tudo isso muda o planejamento.</p>
+          </div>
+          <div class="card">
+            <span class="tag amber">O que o cronograma diz</span>
+            <h3>Quando ele cai, no conteúdo</h3>
+            <p>Pelo calendário da teoria, as semanas 11 a 14 ficam entre o fim de março e meados de abril — <b>em cima de compiladores (06/04) e sistemas operacionais (09/04)</b>, as aulas mais densas do semestre, e logo antes da P2 em 23/04.</p>
+          </div>
+          <div class="card">
+            <span class="tag teal">O que já terá sido dado</span>
+            <h3>A cadeia inteira</h3>
+            <p>Quando o EP começa, a teoria já passou por máquinas virtuais (26/01), montadores absolutos (28/01 e 16/02), relocáveis (05/03) e com macros (16/03). Ou seja: <b>todas as peças da cadeia MVN já foram dadas</b> antes da primeira aula do EP.</p>
+          </div>
+        </div>
+
+        <div class="callout warn">
+          <b>Pergunte na primeira aula de laboratório:</b> (1) o EP é individual ou em grupo? (2) qual linguagem de implementação? (3) o enunciado sai antes da semana 11, para dar tempo de pensar? (4) há entrega parcial ou só no fim? As respostas valem mais que qualquer plano — e as três primeiras costumam ser respondidas sem problema logo na aula inaugural.
+        </div>
+
+        <div class="callout">
+          <b>A aposta razoável sobre o conteúdo:</b> um EP que "consolida" numa disciplina cujo recorte é montador, carregador, ligador e máquina virtual quase certamente gira em torno da <b>cadeia MVN</b> — montar um fonte, carregar o objeto e executá-lo num simulador. O plano abaixo foi desenhado para essa hipótese; se o enunciado for outro, a estrutura de quatro blocos com teste em cada um continua valendo.
+        </div>
+      </section>
+
+      <!-- ============================================ -->
+      <section class="panel" id="antes">
+        <div class="eyebrow">Semanas 1 a 10</div>
+        <h2>O trabalho que decide o EP acontece antes dele</h2>
+        <p>Isto é o ponto mais importante da página. As quatro aulas do EP só rendem se as dez semanas anteriores tiverem deixado código reaproveitável. Três hábitos, baratos, que mudam o resultado:</p>
+
+        <div class="card-grid three">
+          <div class="card">
+            <span class="tag">Hábito 1</span>
+            <h3>Um repositório desde a semana 1</h3>
+            <p>Todas as atividades semanais no mesmo projeto, com pastas por tema e um <code>README</code> dizendo o que cada uma faz e como rodar. Na semana 11 você abre uma pasta, não um e-mail antigo.</p>
+          </div>
+          <div class="card">
+            <span class="tag">Hábito 2</span>
+            <h3>Teste junto com a atividade</h3>
+            <p>Para cada atividade entregue, um arquivo de teste com entradas e saídas esperadas. São cinco minutos na semana e economizam uma aula inteira no EP.</p>
+          </div>
+          <div class="card">
+            <span class="tag">Hábito 3</span>
+            <h3>Interfaces estáveis</h3>
+            <p>Escreva cada peça como função com entrada e saída claras — <code>monta(linhas) → objeto</code>, <code>carrega(objeto, base) → memória</code> —, não como script que lê de arquivo fixo. Peça com interface se encaixa; script não.</p>
+          </div>
+        </div>
+
+        <div class="callout trap">
+          <b>O cenário a evitar:</b> chegar na semana 11 com as atividades espalhadas em arquivos soltos, cada uma lendo de um caminho diferente, nenhuma com teste. A primeira aula do EP vira arqueologia, sobram três, e o que era "consolidar" vira "reescrever".
+        </div>
+      </section>
+
+      <!-- ============================================ -->
+      <section class="panel" id="arquitetura">
+        <div class="eyebrow">Projeto</div>
+        <h2>Uma arquitetura que aguenta ser escrita em quatro aulas</h2>
+        <p>Quatro módulos independentes e um que amarra. A ordem das dependências importa: o simulador não depende do montador, e é por isso que ele pode ser testado primeiro.</p>
+
+        <div class="pyblock"><span class="cm"># estrutura de pastas sugerida</span>
+mvn/
+├── <span class="fn">maquina.py</span>      <span class="cm"># o simulador: ciclo de busca e execucao  (modulo 03)</span>
+├── <span class="fn">montador.py</span>     <span class="cm"># duas passagens, tabela de simbolos      (modulo 04)</span>
+├── <span class="fn">ligador.py</span>      <span class="cm"># definicoes, usos, relocacao             (modulo 05)</span>
+├── <span class="fn">carregador.py</span>   <span class="cm"># objeto -> memoria                       (modulo 05)</span>
+├── <span class="fn">objeto.py</span>       <span class="cm"># leitura e escrita do formato do modulo objeto</span>
+├── <span class="fn">main.py</span>         <span class="cm"># amarra tudo: monta, liga, carrega, executa</span>
+└── testes/
+    ├── <span class="fn">soma_tabela.asm</span>
+    ├── <span class="fn">soma_tabela.esperado</span>
+    └── ...</div>
+
+        <div class="callout">
+          <b>Escreva <code>objeto.py</code> primeiro, antes do montador.</b> O formato do módulo objeto é a interface entre três dos quatro programas; fixá-lo no começo permite testar montador e carregador em separado, escrevendo objetos à mão. Deixar o formato "para depois" é o que faz as peças não se encaixarem na última aula.
+        </div>
+
+        <div class="table-wrap">
+          <table class="ntable">
+            <thead>
+              <tr><th>Módulo</th><th>Depende de</th><th>Dá para testar sozinho?</th><th>Como</th></tr>
+            </thead>
+            <tbody>
+              <tr class="hl"><td class="txt"><b>maquina.py</b></td><td class="txt">nada</td><td class="good">sim</td><td class="txt">carregar bytes à mão e conferir o estado final</td></tr>
+              <tr><td class="txt"><b>objeto.py</b></td><td class="txt">nada</td><td class="good">sim</td><td class="txt">escrever e reler: o que sai tem que ser igual ao que entrou</td></tr>
+              <tr><td class="txt"><b>montador.py</b></td><td class="txt">objeto.py</td><td class="good">sim</td><td class="txt">comparar com a montagem feita à mão</td></tr>
+              <tr><td class="txt"><b>carregador.py</b></td><td class="txt">objeto.py</td><td class="good">sim</td><td class="txt">carregar em duas bases diferentes e conferir a relocação</td></tr>
+              <tr><td class="txt"><b>ligador.py</b></td><td class="txt">objeto.py</td><td class="good">sim</td><td class="txt">dois módulos mínimos, um usando símbolo do outro</td></tr>
+              <tr><td class="txt"><b>main.py</b></td><td class="txt">todos</td><td class="bad">não</td><td class="txt">é o teste de ponta a ponta — deixe para o fim</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- ============================================ -->
+      <section class="panel" id="plano">
+        <div class="eyebrow">O plano</div>
+        <h2>As quatro aulas, com meta por aula</h2>
+        <p>Cada aula termina com <b>alguma coisa funcionando</b> — não com um pedaço maior de uma coisa que ainda não roda. É o que protege você do risco de chegar na quarta aula com tudo pela metade.</p>
+
+        <div class="solve-step">
+          <span class="step-num">11</span>
+          <div class="step-body">
+            <span class="step-title">Semana 11 — a máquina roda</span>
+            <p><b>Meta de saída:</b> um simulador que executa um programa carregado à mão e para no <code>HM</code> com o resultado certo.</p>
+            <p>Comece pelo que não depende de nada. Leia o enunciado inteiro antes de escrever uma linha, fixe o formato do módulo objeto no papel, e escreva <code>maquina.py</code> com todas as dezesseis instruções. Teste com um programa de três linhas por instrução.</p>
+          </div>
+        </div>
+        <div class="solve-step">
+          <span class="step-num">12</span>
+          <div class="step-body">
+            <span class="step-title">Semana 12 — o montador gera objeto</span>
+            <p><b>Meta de saída:</b> montar um fonte com rótulos, referência adiante e pseudo-instruções, produzindo objeto idêntico à montagem feita à mão.</p>
+            <p>Duas passagens, tabela de símbolos, erros reportados com número de linha. Guarde o fonte do teste e a montagem manual dele como caso de regressão — você vai voltar a ele toda vez que mexer no montador.</p>
+          </div>
+        </div>
+        <div class="solve-step">
+          <span class="step-num">13</span>
+          <div class="step-body">
+            <span class="step-title">Semana 13 — carrega, reloca e liga</span>
+            <p><b>Meta de saída:</b> o mesmo objeto carregado em duas bases diferentes roda igual nas duas.</p>
+            <p>É o teste que prova a relocação: se o programa dá resultados diferentes em <code>/000</code> e em <code>/400</code>, algum campo foi relocado a mais ou a menos. Se o enunciado pedir ligação, faça dois módulos mínimos — um que chama, outro que define.</p>
+          </div>
+        </div>
+        <div class="solve-step">
+          <span class="step-num">14</span>
+          <div class="step-body">
+            <span class="step-title">Semana 14 — integra, documenta, entrega</span>
+            <p><b>Meta de saída:</b> entregue, com <code>README</code> e casos de teste.</p>
+            <p>Reserve a <b>metade</b> desta aula para integração e documentação, não para código novo. Se faltar funcionalidade, entregue o que funciona bem documentado em vez de tudo pela metade — é quase sempre a troca que vale mais nota.</p>
+          </div>
+        </div>
+
+        <div class="callout trap">
+          <b>Onde o plano costuma escorregar:</b> gastar a semana 11 inteira "estruturando o projeto" sem rodar nada. Estrutura sem código funcionando é dívida, não adiantamento. Se no fim da primeira aula nenhum programa de MVN tiver executado, você já está atrasado.
+        </div>
+      </section>
+
+      <!-- ============================================ -->
+      <section class="panel" id="testes">
+        <div class="eyebrow">Qualidade</div>
+        <h2>Os testes que valem o tempo</h2>
+        <p>Não é preciso suíte elaborada. Cinco testes bem escolhidos pegam quase todos os erros desta cadeia.</p>
+
+        <div class="table-wrap">
+          <table class="ntable">
+            <thead>
+              <tr><th>Teste</th><th>O que ele pega</th></tr>
+            </thead>
+            <tbody>
+              <tr class="hl"><td class="txt"><b>Soma de tabela com sentinela</b> (o do simulador da capa)</td><td class="txt">laço, automodificação, passo 2, <code>JZ</code>, saída — exercita meia máquina de uma vez</td></tr>
+              <tr><td class="txt"><b>Um programa por instrução</b></td><td class="txt">erro de decodificação isolado; sem isto, um <code>JN</code> errado só aparece no fim</td></tr>
+              <tr class="hl"><td class="txt"><b>O mesmo objeto em duas bases</b></td><td class="txt">relocação a mais (constante relocada) e a menos (endereço esquecido)</td></tr>
+              <tr><td class="txt"><b>Fonte com erro de propósito</b></td><td class="txt">símbolo indefinido, símbolo duplicado, operação inválida — o montador tem que reportar, não quebrar</td></tr>
+              <tr><td class="txt"><b>Ida e volta pelo formato objeto</b></td><td class="txt">escreve, lê de volta, compara: pega bug de formatação antes que ele contamine todo o resto</td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div class="callout">
+          <b>O teste mais barato de todos:</b> um <code>assert</code> no fim de cada programa de teste comparando o estado final com o esperado. Rodar os cinco vira um comando só, e você mexe no montador sem medo de quebrar o carregador.
+        </div>
+      </section>
+
+      <!-- ============================================ -->
+      <section class="panel" id="riscos">
+        <div class="eyebrow">Riscos</div>
+        <h2>Os quatro jeitos conhecidos de perder nota aqui</h2>
+
+        <div class="card-grid">
+          <div class="card">
+            <span class="tag red">1</span>
+            <h3>Começar pelo mais difícil</h3>
+            <p>Atacar o ligador antes de ter simulador e montador é garantia de não ter nada rodando na metade do prazo. Ordem de ataque = ordem de dependência.</p>
+          </div>
+          <div class="card">
+            <span class="tag red">2</span>
+            <h3>Formato objeto improvisado</h3>
+            <p>Decidir o formato "conforme for saindo" produz um montador e um carregador que não conversam. Fixe no papel, na primeira aula, e escreva o leitor antes do escritor.</p>
+          </div>
+          <div class="card">
+            <span class="tag red">3</span>
+            <h3>Testar só no fim</h3>
+            <p>Quatro programas integrados pela primeira vez na última aula é a definição de risco concentrado. Teste cada peça no dia em que ela nascer.</p>
+          </div>
+          <div class="card">
+            <span class="tag red">4</span>
+            <h3>Ignorar o que está acontecendo em paralelo</h3>
+            <p>Nas mesmas semanas do EP, a teoria despeja <b>oito aulas em dois encontros</b> — compiladores em 06/04 e sistemas operacionais em 09/04, 8 h de trabalho extra-aula — e a P2 vem em <b>23/04</b>. EP que se arrasta come exatamente esse tempo.</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- ============================================ -->
+      <section class="panel" id="checklist">
+        <div class="eyebrow">Antes de entregar</div>
+        <h2>Checklist final</h2>
+
+        <div class="card-grid three">
+          <div class="card">
+            <h3>Roda do zero?</h3>
+            <p>Clone a pasta num lugar limpo e rode seguindo o seu próprio <code>README</code>. Caminho absoluto esquecido no código é o erro clássico de entrega.</p>
+          </div>
+          <div class="card">
+            <h3>Os testes passam?</h3>
+            <p>Todos, agora, não "passavam semana passada". Rode o comando único e veja verde.</p>
+          </div>
+          <div class="card">
+            <h3>Erros são reportados?</h3>
+            <p>Fonte com erro deve produzir mensagem com número de linha, não <em>traceback</em>. Isso costuma valer ponto explícito.</p>
+          </div>
+          <div class="card">
+            <h3>O <code>README</code> diz o essencial?</h3>
+            <p>Como rodar, o que está implementado, o que não está, e o formato do módulo objeto que você adotou.</p>
+          </div>
+          <div class="card">
+            <h3>O que falta está declarado?</h3>
+            <p>Funcionalidade ausente e assumida vale mais que funcionalidade ausente e escondida. Liste as limitações conhecidas.</p>
+          </div>
+          <div class="card">
+            <h3>Nomes e formato de entrega?</h3>
+            <p>Confira o pedido no enunciado: nome do arquivo, formato do pacote, onde entregar. É o ponto mais fácil de perder e o mais bobo.</p>
+          </div>
+        </div>
+      </section>
+
+      <a class="next-module" href="referencia.html">
+        <span>
+          <span class="nm-label">Para ter aberto enquanto programa</span>
+          <span class="nm-title">Referência rápida — instruções, pseudo-instruções, regras</span>
+        </span>
+        <span class="nm-arrow">→</span>
+      </a>
+
+    </main>
+
+    <footer>
+      <div class="src-legend">
+        <span><i class="k-prof"></i> prazo (semanas 11–14), peso (70% da prática) e propósito (consolidar o conteúdo): reunião de apresentação</span>
+        <span><i class="k-ext"></i> plano, arquitetura, testes e checklist: propostos aqui; o enunciado do EP, quando sair, tem precedência sobre tudo nesta página</span>
+      </div>
+      <p class="foot-note">PCS3616 · O EP — semanas 11 a 14</p>
+    </footer>
+
+  </div>
+</div>
+
+<script src="script.js"></script>
+</body>
+</html>

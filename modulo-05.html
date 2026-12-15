@@ -1,0 +1,343 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Módulo 05 · Relocáveis e modularidade — PCS3616</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="estilo.css">
+</head>
+<body>
+
+<div class="grid-overlay"></div>
+<div class="app-shell">
+
+  <aside class="sidebar">
+    <div class="brand"><a href="index.html">PCS 3616</a></div>
+    <div class="brand-sub">Sistemas de Programação<br>Escola Politécnica da USP<br>Prof. João José Neto (teoria)<br>Prof. Higor Amario de Souza (lab)</div>
+    <nav id="sidebarNav"></nav>
+  </aside>
+
+  <div class="content-col">
+
+    <nav class="topbar" id="top">
+      <div class="crumb-group">
+        <button class="menu-toggle" id="menuToggle" aria-label="Abrir/fechar menu" aria-expanded="true">
+          <span></span><span></span><span></span>
+        </button>
+        <span class="crumb">Módulo 05 · Relocáveis e modularidade</span>
+      </div>
+      <div class="tabs">
+        <a href="#aulas">As quatro aulas</a>
+        <a href="#dois">Dois problemas</a>
+        <a href="#reloc">Relocação</a>
+        <a href="#oque">O que relocar</a>
+        <a href="#externos">Símbolos externos</a>
+        <a href="#ligador">O ligador</a>
+        <a href="#carregadores">Tipos de carregador</a>
+        <a href="#bootstrap">Bootstrap</a>
+        <a href="#dumper">Dumper</a>
+      </div>
+    </nav>
+
+    <header class="hero solo">
+      <div class="hero-text">
+        <div class="eyebrow">Módulo 05 · juntar e colocar na memória</div>
+        <h1><span class="tone-a">O programa foi montado para um endereço.</span> <span class="tone-b">Vai rodar em outro.</span></h1>
+        <p class="hero-sub">Entre o módulo objeto e a execução sobram duas pendências que o montador não tinha como resolver sozinho: <b>símbolos definidos em outro módulo</b> e <b>o endereço real de carga</b>. A primeira é tarefa do ligador, a segunda do carregador relocador, e as duas são a mesma operação — somar um deslocamento a certos campos, e só a certos campos. Decidir <em>quais</em> é o conteúdo central deste módulo.</p>
+        <div class="hero-meta">
+          <span><b>Aulas</b>11 a 14 · 18/02 a 05/03</span>
+          <span><b>Cai na</b>P1</span>
+          <span><b>Ligador</b>vários objetos → um objeto</span>
+          <span><b>Carregador</b>objeto → memória</span>
+          <span><b>Operação comum</b>somar deslocamento a campos marcados</span>
+        </div>
+      </div>
+    </header>
+
+    <main>
+
+      <!-- ============================================ -->
+      <section class="panel" id="aulas">
+        <div class="eyebrow">O bloco</div>
+        <h2>Quatro aulas, um assunto só</h2>
+        <p>Este módulo cobre o último bloco antes da P1 — e as quatro aulas são quatro vistas do mesmo problema: <b>o programa não sabe onde vai morar</b>.</p>
+
+        <div class="table-wrap">
+          <table class="ntable">
+            <thead><tr><th>Aula</th><th>Data</th><th>Assunto no cronograma</th><th>O que isso quer dizer</th></tr></thead>
+            <tbody>
+              <tr class="hl"><td class="aula">11</td><td class="aula">18/02</td><td class="txt">Programação em linguagem simbólica relocável</td><td class="txt">escrever o programa sem fixar o endereço — o oposto da "absoluta" da aula 4</td></tr>
+              <tr><td class="aula">12, 13</td><td class="aula">02/03</td><td class="txt">Ferramentas para programação modular</td><td class="txt">montar em pedaços separados: definições, usos, ligador, carregadores</td></tr>
+              <tr class="hl"><td class="aula">14</td><td class="aula">05/03</td><td class="txt">Montadores III (relocáveis)</td><td class="txt">o montador que, além do código, emite a <b>informação de relocação</b></td></tr>
+              <tr class="prova-row"><td class="aula">P1</td><td class="aula">09/03</td><td class="txt">Prova 1</td><td class="txt">quatro dias depois da última aula deste módulo</td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div class="callout trap">
+          <b>Atenção ao calendário:</b> a aula 14 é em <b>05/03</b> e a P1 é em <b>09/03</b>. São quatro dias entre o último assunto novo e a prova — e esse assunto, montadores relocáveis, é justamente o mais recente e o menos sedimentado. Vale estudar relocação <em>antes</em> de 05/03, usando as aulas 11 a 13, para que a última aula seja revisão e não primeira leitura.
+        </div>
+      </section>
+
+      <!-- ============================================ -->
+      <section class="panel" id="dois">
+        <div class="eyebrow">O cenário</div>
+        <h2>Dois problemas que o montador deixou abertos</h2>
+
+        <div class="card-grid">
+          <div class="card">
+            <span class="tag">Problema 1 · entre módulos</span>
+            <h3>Um símbolo que não está aqui</h3>
+            <p>Seu módulo chama <code>SC RAIZ</code>, mas <code>RAIZ</code> está num módulo que nem foi montado junto. O montador não pode nem errar nem inventar: ele registra o <b>uso</b> e deixa o campo pendente, para que alguém que veja os dois módulos resolva.</p>
+          </div>
+          <div class="card">
+            <span class="tag amber">Problema 2 · entre montagem e carga</span>
+            <h3>O endereço real só se sabe na hora</h3>
+            <p>O módulo foi montado a partir de <code>/000</code>, mas na hora de rodar já tem outra coisa ocupando essa faixa. Ele precisa ser carregado em <code>/400</code> — e então <em>todos</em> os endereços internos estão deslocados de <code>/400</code>.</p>
+          </div>
+        </div>
+
+        <div class="callout">
+          <b>A cadeia completa, em ordem:</b> fonte → <b>montador</b> → módulo objeto (um por fonte) → <b>ligador</b> → módulo objeto único, ainda relocável → <b>carregador</b> → memória, endereços definitivos → execução. Saber recitar essa cadeia, dizendo que entra e que sai de cada caixa, é a pergunta de abertura mais provável de uma prova de teoria.
+        </div>
+      </section>
+
+      <!-- ============================================ -->
+      <section class="panel" id="reloc">
+        <div class="eyebrow">A operação</div>
+        <h2>Relocação é uma soma — e o trabalho é saber onde somar</h2>
+        <p>Se um módulo montado a partir de <code>/000</code> vai ser carregado a partir de <code>/400</code>, o <b>deslocamento</b> é <code>/400</code>. Cada campo de endereço que apontava para dentro do módulo precisa ganhar <code>/400</code>. Campos que guardam outra coisa, não.</p>
+
+        <div class="asmblock"><span class="cm">; o mesmo módulo, montado em /000 e carregado em /400</span>
+
+  <span class="cm">montado</span>              <span class="cm">carregado em /400</span>
+  <span class="hx">/000</span>  <span class="hx">810C</span>  <span class="op">LD</span> <span class="ar">A</span>     ->   <span class="hx">/400</span>  <span class="hx">850C</span>   <span class="cm">; /10C + /400 = /50C   RELOCADO</span>
+  <span class="hx">/002</span>  <span class="hx">0100</span>  <span class="op">JP</span> <span class="ar">INI</span>   ->   <span class="hx">/402</span>  <span class="hx">0500</span>   <span class="cm">; /100 + /400 = /500   RELOCADO</span>
+  <span class="hx">/004</span>  <span class="hx">C000</span>  <span class="op">HM</span> <span class="hx">/000</span>  ->   <span class="hx">/404</span>  <span class="hx">C000</span>   <span class="cm">; operando nao e endereco do modulo</span>
+  <span class="hx">/006</span>  <span class="hx">0007</span>  <span class="ps">K</span>  <span class="hx">/0007</span> ->   <span class="hx">/406</span>  <span class="hx">0007</span>   <span class="cm">; CONSTANTE: nao reloca!</span></div>
+
+        <div class="callout trap">
+          <b>Aqui mora a pegadinha favorita da disciplina.</b> O valor <code>/0007</code> na última linha é uma constante — o número sete. Relocá-lo daria <code>/0407</code>, isto é, quatrocentos e sete, e o programa passaria a somar o número errado. Já o <code>/010C</code> da primeira linha é um endereço disfarçado de número. <b>Os dois são palavras de 16 bits idênticas em natureza; o que os distingue é a informação que o montador anexou.</b> Sem essa informação, relocação é impossível — e é por isso que o módulo objeto precisa carregar mais do que bytes.
+        </div>
+
+        <h3 style="margin-top:1.6rem">Como a informação de relocação é registrada</h3>
+        <div class="table-wrap">
+          <table class="ntable">
+            <thead>
+              <tr><th>Técnica</th><th>Como funciona</th><th>Custo</th></tr>
+            </thead>
+            <tbody>
+              <tr class="hl"><td class="txt"><b>Bit de relocação por palavra</b></td><td class="txt">para cada palavra emitida, um bit diz se ela é relocável</td><td class="txt">simples e uniforme; ocupa espaço proporcional ao programa</td></tr>
+              <tr><td class="txt"><b>Lista de posições relocáveis</b></td><td class="txt">o objeto traz a lista dos endereços a corrigir</td><td class="txt">compacto quando há poucos; é o que a maioria dos EPs implementa</td></tr>
+              <tr><td class="txt"><b>Código independente de posição</b></td><td class="txt">o programa só usa desvios relativos, e nada precisa ser corrigido</td><td class="txt">exige instruções que a MVN não tem — mencione como contraponto, não como opção</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- ============================================ -->
+      <section class="panel" id="oque">
+        <div class="eyebrow">O critério</div>
+        <h2>O que reloca e o que não reloca</h2>
+        <p>A regra, dita de um jeito que serve para responder qualquer item de prova: <b>reloca-se tudo que é endereço dentro do módulo; não se reloca nada que seja valor, nem endereço que não pertença ao módulo.</b></p>
+
+        <div class="table-wrap">
+          <table class="ntable">
+            <thead>
+              <tr><th>Campo</th><th>Reloca?</th><th>Por quê</th></tr>
+            </thead>
+            <tbody>
+              <tr class="hl"><td class="txt">operando de <code>JP</code>, <code>JZ</code>, <code>JN</code>, <code>SC</code> para rótulo interno</td><td class="good">sim</td><td class="txt">é posição de memória dentro do módulo</td></tr>
+              <tr class="hl"><td class="txt">operando de <code>LD</code>, <code>MM</code>, <code>+</code>, <code>−</code>… para variável interna</td><td class="good">sim</td><td class="txt">idem</td></tr>
+              <tr><td class="txt">operando de <code>LV</code></td><td class="bad">não</td><td class="txt">é o valor imediato, não um endereço</td></tr>
+              <tr><td class="txt">valor de um <code>K</code> que guarda um número</td><td class="bad">não</td><td class="txt">é dado</td></tr>
+              <tr class="hl"><td class="txt">valor de um <code>K</code> que guarda um <em>endereço</em></td><td class="good">sim</td><td class="txt">caso sutil: se a constante é usada como ponteiro, ela desloca junto</td></tr>
+              <tr><td class="txt">operando de <code>GD</code>/<code>PD</code> (número de dispositivo)</td><td class="bad">não</td><td class="txt">identifica periférico, não memória</td></tr>
+              <tr><td class="txt">operando que referencia símbolo <b>externo</b></td><td class="bad">não (aqui)</td><td class="txt">quem preenche é o ligador, com o endereço final do outro módulo</td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div class="callout warn">
+          <b>O caso do <code>K</code> que guarda endereço</b> é o item que separa nota 7 de nota 10. Um programa que percorre tabela por automodificação pode guardar uma cópia da instrução original num <code>K</code> — e essa cópia contém um endereço do módulo. Se ela não for relocada, a restauração põe o programa apontando para o lugar errado depois do deslocamento. É um bug que só aparece quando o módulo é carregado fora do endereço de montagem, isto é, nunca nos seus testes e sempre na correção.
+        </div>
+      </section>
+
+      <!-- ============================================ -->
+      <section class="panel" id="externos">
+        <div class="eyebrow">Entre módulos</div>
+        <h2>Definições e usos</h2>
+        <p>As pseudo-instruções <code>&gt;</code> e <code>&lt;</code> do módulo 02 ganham função aqui. Cada módulo objeto carrega duas listas:</p>
+
+        <div class="card-grid">
+          <div class="card">
+            <span class="tag teal">Tabela de definições</span>
+            <h3>"eu ofereço estes nomes"</h3>
+            <p>Pares <code>(nome, endereço relativo dentro do módulo)</code>, gerados por <code>&gt;</code>. É o que este módulo exporta para os outros.</p>
+          </div>
+          <div class="card">
+            <span class="tag amber">Tabela de usos</span>
+            <h3>"eu preciso destes nomes"</h3>
+            <p>Pares <code>(nome, posição no meu código onde o endereço deve ser escrito)</code>, gerados pelos operandos que referenciam símbolos declarados com <code>&lt;</code>. É o remendo a ser aplicado por quem souber o valor.</p>
+          </div>
+        </div>
+
+        <div class="asmblock"><span class="cm">; MÓDULO PRINCIPAL                      ; MÓDULO BIBLIOTECA</span>
+        <span class="ps">&lt;</span>   <span class="ar">RAIZ</span>      <span class="cm">; vou usar      </span>        <span class="ps">&gt;</span>   <span class="ar">RAIZ</span>      <span class="cm">; eu ofereço</span>
+        <span class="ps">@</span>   <span class="hx">/000</span>                              <span class="ps">@</span>   <span class="hx">/000</span>
+<span class="lb">INI</span>     <span class="op">LD</span>  <span class="ar">N</span>                         <span class="lb">RAIZ</span>    <span class="op">MM</span>  <span class="ar">ARG</span>
+        <span class="op">SC</span>  <span class="ar">RAIZ</span>      <span class="cm">; &lt;- USO    </span>                <span class="cm">; ... calcula ...</span>
+        <span class="op">MM</span>  <span class="ar">R</span>                                 <span class="op">RS</span>  <span class="ar">RAIZ</span>
+        <span class="op">HM</span>  <span class="hx">/000</span>                      <span class="lb">ARG</span>     <span class="ps">K</span>   <span class="hx">/0000</span>
+<span class="lb">N</span>       <span class="ps">K</span>   <span class="hx">/0010</span>                             <span class="ps">#</span>
+<span class="lb">R</span>       <span class="ps">$</span>   <span class="hx">/002</span>
+        <span class="ps">#</span>   <span class="ar">INI</span></div>
+
+        <div class="callout">
+          <b>Repare na assimetria:</b> o módulo principal não sabe <em>nada</em> sobre <code>RAIZ</code> — nem o endereço, nem o tamanho, nem se existe. Ele só sabe que precisa. Montar os dois módulos separadamente é justamente o que permite recompilar um sem recompilar o outro, e é o argumento central a favor de montagem modular. O preço é a existência do ligador.
+        </div>
+      </section>
+
+      <!-- ============================================ -->
+      <section class="panel" id="ligador">
+        <div class="eyebrow">O ligador</div>
+        <h2>O que o ligador faz, em quatro passos</h2>
+
+        <div class="solve-step">
+          <span class="step-num">1</span>
+          <div class="step-body">
+            <span class="step-title">Decide o layout</span>
+            <p>Empilha os módulos: o primeiro começa em 0, o segundo no fim do primeiro, e assim por diante. O deslocamento de cada módulo fica conhecido.</p>
+          </div>
+        </div>
+        <div class="solve-step">
+          <span class="step-num">2</span>
+          <div class="step-body">
+            <span class="step-title">Monta a tabela global de símbolos</span>
+            <p>Para cada definição de cada módulo, grava <code>(nome, endereço relativo + deslocamento do módulo)</code>. Nome definido em dois módulos é erro de <b>símbolo duplicado</b> — agora em escala global.</p>
+          </div>
+        </div>
+        <div class="solve-step">
+          <span class="step-num">3</span>
+          <div class="step-body">
+            <span class="step-title">Reloca cada módulo</span>
+            <p>Soma o deslocamento do módulo a todos os campos marcados como relocáveis. É a mesma operação da seção anterior, aplicada módulo a módulo.</p>
+          </div>
+        </div>
+        <div class="solve-step">
+          <span class="step-num">4</span>
+          <div class="step-body">
+            <span class="step-title">Resolve os usos</span>
+            <p>Para cada uso pendente, procura o nome na tabela global e escreve o endereço no lugar anotado. Nome não encontrado é <b>símbolo externo indefinido</b> — o erro de ligação clássico.</p>
+          </div>
+        </div>
+
+        <div class="callout">
+          <b>É o montador de uma passagem, de novo.</b> Passos 2 e 4 são exatamente "coletar definições" e "percorrer a lista de pendências remendando". Se você entendeu o módulo 04, o ligador não tem ideia nova nenhuma — só mudou a escala do problema, de uma linha de fonte para um módulo inteiro.
+        </div>
+      </section>
+
+      <!-- ============================================ -->
+      <section class="panel" id="carregadores">
+        <div class="eyebrow">Carregadores</div>
+        <h2>Os quatro tipos, do mais simples ao mais capaz</h2>
+        <p>"Carregador" é um nome para uma família de programas que vai de dez instruções a um subsistema inteiro. A prova pede a <b>comparação</b>: o que cada um resolve e o que cada um exige.</p>
+
+        <div class="table-wrap">
+          <table class="ntable">
+            <thead>
+              <tr><th>Tipo</th><th>O que faz</th><th>O que exige</th><th>Limitação</th></tr>
+            </thead>
+            <tbody>
+              <tr><td class="txt"><b>Absoluto</b></td><td class="txt">copia os bytes para os endereços que o objeto indica</td><td class="txt">que o objeto já esteja montado para o endereço certo</td><td class="txt">um programa por vez, em lugar fixo</td></tr>
+              <tr class="hl"><td class="txt"><b>Relocador</b></td><td class="txt">copia somando um deslocamento aos campos marcados</td><td class="txt">informação de relocação no objeto</td><td class="txt">não resolve símbolos externos</td></tr>
+              <tr class="hl"><td class="txt"><b>Ligador-carregador</b></td><td class="txt">liga e carrega numa operação só, em tempo de carga</td><td class="txt">definições e usos no objeto</td><td class="txt">refaz a ligação a cada execução — mais lento</td></tr>
+              <tr><td class="txt"><b>Dinâmico</b></td><td class="txt">carrega um módulo só quando ele é chamado pela primeira vez</td><td class="txt">apoio do sistema operacional</td><td class="txt">complexidade; é a ponte para o módulo 08</td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div class="callout">
+          <b>O compromisso, em uma frase:</b> ligar antes (ligador separado) é rápido na execução e rígido; ligar na hora (ligador-carregador, carga dinâmica) é flexível e custa tempo a cada carga. Toda a história de bibliotecas estáticas e dinâmicas, que você conhece de outros contextos, é esta mesma escolha — e sabê-la dizer nestes termos é o que a prova quer.
+        </div>
+      </section>
+
+      <!-- ============================================ -->
+      <section class="panel" id="bootstrap">
+        <div class="eyebrow">O nó</div>
+        <h2>Quem carrega o carregador</h2>
+        <p>Volte à máquina vazia do módulo 01. O carregador é um programa; para rodar, precisa estar na memória; para estar na memória, precisa ter sido carregado. O círculo se desfaz com um programa minúsculo: o <b>bootstrap</b>.</p>
+
+        <div class="card-grid three">
+          <div class="card">
+            <span class="tag">Passo 0</span>
+            <h3>Entra à mão</h3>
+            <p>Poucas instruções, postas na memória por um meio que não é software: chaves no painel, memória morta, ou um circuito de carga inicial.</p>
+          </div>
+          <div class="card">
+            <span class="tag">Passo 1</span>
+            <h3>Lê o que vier</h3>
+            <p>O bootstrap faz uma coisa só: ler bytes de um dispositivo e gravá-los em sequência na memória. Não reloca, não liga, não verifica.</p>
+          </div>
+          <div class="card">
+            <span class="tag teal">Passo 2</span>
+            <h3>Desvia para o que leu</h3>
+            <p>O que ele leu é o carregador de verdade — esse, sim, capaz de relocar e ligar. A partir daí a máquina tem como carregar qualquer coisa.</p>
+          </div>
+        </div>
+
+        <div class="callout">
+          <b>Essa é a estrutura em camadas que dá nome à disciplina.</b> Cada camada é carregada por uma mais simples e habilita uma mais capaz: bootstrap → carregador → sistema operacional → programas. Nenhuma delas é mágica; a mais baixa é só curta o bastante para caber num meio não-programável. Responder isso com clareza vale uma questão inteira.
+        </div>
+      </section>
+
+      <!-- ============================================ -->
+      <section class="panel" id="dumper">
+        <div class="eyebrow">O caminho de volta</div>
+        <h2>Descarregador (dumper)</h2>
+        <p>O carregador leva um arquivo para a memória. O <b>dumper</b> faz o contrário: lê a memória e produz um arquivo ou uma listagem. Ele aparece no recorte da disciplina ao lado dos carregadores, e por boas razões.</p>
+
+        <div class="card-grid">
+          <div class="card">
+            <span class="tag">Para depurar</span>
+            <h3>Ver o que realmente foi parar lá</h3>
+            <p>Comparar o que o montador disse que geraria com o que está na memória depois da carga é como se pega erro de relocação. Sem dumper, você depura no escuro.</p>
+          </div>
+          <div class="card">
+            <span class="tag">Para salvar</span>
+            <h3>Congelar um estado</h3>
+            <p>Gravar a memória depois que um programa foi carregado e inicializado produz um objeto "pronto para rodar" que dispensa a carga longa — a ideia por trás de imagens de memória.</p>
+          </div>
+        </div>
+
+        <div class="callout trap">
+          <b>O que um dump não pode recuperar:</b> a informação de relocação e a distinção entre instrução e dado. A memória é só bytes — depois do carregamento, a palavra <code>/050C</code> não tem mais nenhuma marca dizendo que um dia foi <code>/010C</code> relocado. Por isso um dump é uma fotografia <b>absoluta</b>: serve para aquele endereço, e só.
+        </div>
+      </section>
+
+      <a class="next-module" href="modulo-06.html">
+        <span>
+          <span class="nm-label">Depois da P1</span>
+          <span class="nm-title">06 · Macros e Montadores IV</span>
+        </span>
+        <span class="nm-arrow">→</span>
+      </a>
+
+    </main>
+
+    <footer>
+      <div class="src-legend">
+        <span><i class="k-prof"></i> recorte da disciplina (carregadores, descarregadores): reunião de apresentação</span>
+        <span><i class="k-ext"></i> mecanismos, tabelas e exemplos: escritos aqui, a conferir com a apostila do Prof. JJ</span>
+      </div>
+      <p class="foot-note">PCS3616 · Módulo 05 — Relocáveis e modularidade</p>
+    </footer>
+
+  </div>
+</div>
+
+<script src="script.js"></script>
+</body>
+</html>

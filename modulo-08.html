@@ -1,0 +1,309 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Módulo 08 · Sistemas operacionais — PCS3616</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="estilo.css">
+</head>
+<body>
+
+<div class="grid-overlay"></div>
+<div class="app-shell">
+
+  <aside class="sidebar">
+    <div class="brand"><a href="index.html">PCS 3616</a></div>
+    <div class="brand-sub">Sistemas de Programação<br>Escola Politécnica da USP<br>Prof. João José Neto (teoria)<br>Prof. Higor Amario de Souza (lab)</div>
+    <nav id="sidebarNav"></nav>
+  </aside>
+
+  <div class="content-col">
+
+    <nav class="topbar" id="top">
+      <div class="crumb-group">
+        <button class="menu-toggle" id="menuToggle" aria-label="Abrir/fechar menu" aria-expanded="true">
+          <span></span><span></span><span></span>
+        </button>
+        <span class="crumb">Módulo 08 · Sistemas operacionais</span>
+      </div>
+      <div class="tabs">
+        <a href="#papel">O papel</a>
+        <a href="#monitor">O monitor</a>
+        <a href="#chamada">Chamadas de sistema</a>
+        <a href="#memoria">Gerência de memória</a>
+        <a href="#es">Entrada e saída</a>
+        <a href="#processos">Processos</a>
+        <a href="#fecho">O fecho do curso</a>
+      </div>
+    </nav>
+
+    <header class="hero solo">
+      <div class="hero-text">
+        <div class="eyebrow">Módulo 08 · quem manda na máquina</div>
+        <h1><span class="tone-a">O sistema operacional é o último programa da pilha.</span> <span class="tone-b">E usa todos os anteriores.</span></h1>
+        <p class="hero-sub">Este módulo é o "um pouco de sistemas operacionais" do recorte da disciplina — não é um curso de SO, é o <b>fecho</b> da cadeia que começou com uma máquina vazia. O sistema operacional é o programa que fica residente, carrega os outros, oferece serviços que eles não teriam como implementar sozinhos e decide quem usa o quê. Tudo o que ele faz você já viu em miniatura: carregar é o módulo 05, abstrair uma máquina é o módulo 03, e a disciplina sem hardware para impô-la é o módulo 01.</p>
+        <div class="hero-meta">
+          <span><b>Aulas</b>24 a 26 · 09/04</span>
+          <span><b>Cai na</b>P2</span>
+          <span><b>Residente</b>fica na memória enquanto a máquina roda</span>
+          <span><b>Serviço</b>chamada de sistema — na MVN, <code>OS</code></span>
+          <span><b>Recurso</b>memória, processador, E/S</span>
+        </div>
+      </div>
+    </header>
+
+    <main>
+
+      <!-- ============================================ -->
+      <section class="panel" id="papel">
+        <div class="eyebrow">O papel</div>
+        <h2>Duas funções que parecem opostas</h2>
+        <p>Todo texto de sistemas operacionais abre com a mesma dualidade, e ela vale a pena aqui porque explica por que o assunto fecha o curso.</p>
+
+        <div class="card-grid">
+          <div class="card">
+            <span class="tag teal">Para o programador</span>
+            <h3>Máquina estendida</h3>
+            <p>Esconde o hardware atrás de serviços confortáveis. Em vez de mexer com o controlador do dispositivo, você pede "leia um dado". É a mesma operação conceitual do módulo 03: oferecer uma máquina mais agradável do que a que existe.</p>
+          </div>
+          <div class="card">
+            <span class="tag amber">Para a máquina</span>
+            <h3>Gerente de recursos</h3>
+            <p>Decide quem ocupa qual faixa de memória, quem usa o processador e em que ordem os pedidos de E/S são atendidos. Quando há mais de um programa, alguém precisa arbitrar — e esse alguém é software.</p>
+          </div>
+        </div>
+
+        <div class="callout">
+          <b>Numa máquina sem proteção, como a MVN, o SO é uma convenção.</b> Nada impede um programa de escrever por cima do sistema operacional; o que impede é o programa ter sido escrito para não fazer isso. Essa fragilidade é pedagogicamente útil: ela mostra que separar "modo usuário" de "modo supervisor" não é luxo, é o que transforma uma convenção em garantia.
+        </div>
+      </section>
+
+      <!-- ============================================ -->
+      <section class="panel" id="monitor">
+        <div class="eyebrow">O começo</div>
+        <h2>O monitor: o sistema operacional mínimo</h2>
+        <p>Historicamente e pedagogicamente, o primeiro sistema operacional é um <b>monitor residente</b>: um programa pequeno que fica numa faixa fixa da memória e faz três coisas.</p>
+
+        <div class="solve-step">
+          <span class="step-num">1</span>
+          <div class="step-body">
+            <span class="step-title">Carrega o programa do usuário</span>
+            <p>Contém o carregador do módulo 05. Essa é a função que justifica sua existência: sem ele, cada programa precisaria trazer o próprio carregador.</p>
+          </div>
+        </div>
+        <div class="solve-step">
+          <span class="step-num">2</span>
+          <div class="step-body">
+            <span class="step-title">Transfere o controle</span>
+            <p>Põe o CI no ponto de entrada que veio no módulo objeto — aquele operando do <code>#</code> do módulo 02, que atravessou montador, ligador e carregador até chegar aqui.</p>
+          </div>
+        </div>
+        <div class="solve-step">
+          <span class="step-num">3</span>
+          <div class="step-body">
+            <span class="step-title">Retoma o controle no fim</span>
+            <p>Quando o programa termina — por <code>HM</code> ou por uma chamada de encerramento —, o monitor volta a mandar e pode carregar o próximo. É o embrião do processamento em lote.</p>
+          </div>
+        </div>
+
+        <div class="callout">
+          <b>Acompanhe a sequência completa, da máquina vazia ao programa rodando:</b> carga inicial põe o bootstrap na memória → o bootstrap lê o monitor → o monitor fica residente → o monitor carrega o seu programa, relocando-o para a faixa livre → o monitor desvia para o ponto de entrada → o seu programa roda → <code>HM</code> ou chamada de fim devolve o controle ao monitor. <b>Saber narrar essa sequência é o encerramento natural de uma prova de teoria desta disciplina.</b>
+        </div>
+      </section>
+
+      <!-- ============================================ -->
+      <section class="panel" id="chamada">
+        <div class="eyebrow">A interface</div>
+        <h2>Chamada de sistema — e por que <code>OS</code> existe na MVN</h2>
+        <p>Dos dezesseis códigos de operação da MVN, um é <code>OS</code>: chamada de sistema. É a instrução pela qual um programa pede um serviço em vez de fazer o trabalho ele mesmo.</p>
+
+        <div class="card-grid three">
+          <div class="card">
+            <span class="tag">O que muda</span>
+            <h3>Quem executa</h3>
+            <p>O controle passa para uma rotina do sistema, que executa o serviço e devolve o controle. Numa máquina com modos de execução, isso também muda o <em>privilégio</em> — na MVN, só muda quem está rodando.</p>
+          </div>
+          <div class="card">
+            <span class="tag">Por que não um <code>SC</code></span>
+            <h3>O endereço não é conhecido</h3>
+            <p>Um <code>SC</code> precisa do endereço da rotina, que depende de onde o sistema foi carregado. A chamada de sistema identifica o <b>serviço</b>, não o endereço — e o sistema resolve. É indireção de propósito.</p>
+          </div>
+          <div class="card">
+            <span class="tag amber">O que ela custa</span>
+            <h3>Uma fronteira</h3>
+            <p>Atravessar de programa para sistema e voltar custa mais do que uma chamada comum. Em sistema real, essa travessia é um dos pontos mais caros — e é por isso que se evita fazê-la num laço apertado.</p>
+          </div>
+        </div>
+
+        <div class="callout warn">
+          <b>Quais serviços a <code>OS</code> da MVN oferece, e como o serviço é identificado, dependem da convenção adotada pela disciplina</b> — tipicamente um número no campo de endereço ou um código no acumulador. É um dos pontos a confirmar na apostila antes de implementar qualquer coisa que use essa instrução.
+        </div>
+      </section>
+
+      <!-- ============================================ -->
+      <section class="panel" id="memoria">
+        <div class="eyebrow">Recurso 1</div>
+        <h2>Gerência de memória</h2>
+        <p>Com 4096 bytes e um monitor residente ocupando parte deles, a pergunta "onde este programa cabe?" é concreta. Três esquemas, em ordem de sofisticação:</p>
+
+        <div class="table-wrap">
+          <table class="ntable">
+            <thead>
+              <tr><th>Esquema</th><th>Como funciona</th><th>O que exige</th><th>Problema</th></tr>
+            </thead>
+            <tbody>
+              <tr><td class="txt"><b>Partição única</b></td><td class="txt">o sistema fica embaixo, o programa do usuário em cima; um por vez</td><td class="txt">nada além do carregador</td><td class="txt">a máquina fica parada durante a E/S</td></tr>
+              <tr class="hl"><td class="txt"><b>Partições fixas</b></td><td class="txt">a memória é dividida em faixas de tamanho pré-definido</td><td class="txt">carregador relocador — cada programa pode cair em qualquer faixa</td><td class="txt">fragmentação interna: sobra espaço dentro da partição</td></tr>
+              <tr><td class="txt"><b>Partições variáveis</b></td><td class="txt">cada programa recebe exatamente o que pede</td><td class="txt">relocação e uma lista de áreas livres</td><td class="txt">fragmentação externa: sobras espalhadas que não servem para nada</td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div class="callout">
+          <b>Aqui está o pagamento do módulo 05.</b> Partição fixa ou variável só funciona porque existe relocação: o programa foi montado a partir de um endereço qualquer e o carregador o ajusta para onde couber. Sem relocação, cada programa teria de ser montado para uma partição específica — e remontado toda vez que a alocação mudasse. <b>Relocação é o que torna a gerência de memória possível</b>, e essa é a conexão que a prova gosta de cobrar.
+        </div>
+      </section>
+
+      <!-- ============================================ -->
+      <section class="panel" id="es">
+        <div class="eyebrow">Recurso 2</div>
+        <h2>Entrada e saída</h2>
+        <p>As instruções <code>GD</code> e <code>PD</code> da MVN escondem um mundo. Num sistema real, o programa não fala com o dispositivo: ele pede ao sistema, que trata do resto.</p>
+
+        <div class="card-grid">
+          <div class="card">
+            <span class="tag">Por que centralizar</span>
+            <h3>O dispositivo é compartilhado</h3>
+            <p>Dois programas escrevendo na mesma saída ao mesmo tempo produzem lixo intercalado. Quem serializa é o sistema.</p>
+          </div>
+          <div class="card">
+            <span class="tag">Por que centralizar</span>
+            <h3>O dispositivo é lento</h3>
+            <p>Enquanto a E/S acontece, o processador poderia estar fazendo outra coisa. Aproveitar essa folga é a motivação original da multiprogramação.</p>
+          </div>
+          <div class="card">
+            <span class="tag">Por que centralizar</span>
+            <h3>O dispositivo é específico</h3>
+            <p>Cada periférico tem o seu protocolo. Esconder isso atrás de uma interface uniforme é "máquina estendida" em estado puro.</p>
+          </div>
+          <div class="card">
+            <span class="tag amber">A técnica</span>
+            <h3>Espera ativa × interrupção</h3>
+            <p>Ou o programa fica testando se o dispositivo terminou — gastando processador —, ou o dispositivo avisa quando terminar. A segunda alternativa exige mecanismo de interrupção, que a MVN básica não tem, e é a fronteira entre este curso e um curso de SO.</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- ============================================ -->
+      <section class="panel" id="processos">
+        <div class="eyebrow">Recurso 3</div>
+        <h2>Processos, no mínimo necessário</h2>
+        <p>Um programa é texto; um <b>processo</b> é um programa em execução, com estado próprio. A diferença fica evidente quando se percebe o que seria preciso salvar para interromper um programa e retomá-lo depois.</p>
+
+        <div class="asmblock"><span class="cm">; o estado de um processo na MVN, por inteiro</span>
+
+   CI      <span class="cm">; onde ele parou</span>
+   AC      <span class="cm">; o que ele tinha no acumulador</span>
+   memória <span class="cm">; a faixa que lhe pertence</span>
+
+<span class="cm">; trocar de processo = salvar isto, restaurar o do outro</span></div>
+
+        <div class="callout">
+          <b>Por que isso é pouco e importa:</b> numa máquina de dois registradores, o contexto de um processo cabe em duas palavras mais a faixa de memória. Numa máquina real, são dezenas de registradores — mas <em>o conceito é o mesmo</em>, e a MVN deixa isso visível de um jeito que arquitetura nenhuma deixaria. Se a prova pedir "o que é trocar de contexto", a resposta é literalmente o bloco acima.
+        </div>
+
+        <div class="callout trap">
+          <b>O limite da MVN aparece aqui.</b> Sem interrupção de relógio, o sistema não tem como retomar o controle de um programa que não o devolve — um laço infinito trava a máquina, e o único remédio é desligá-la. Multiprogramação de verdade exige que o hardware consiga interromper o programa, e isso é exatamente o que a MVN não oferece. Saber dizer <em>o que falta</em> à máquina vale tanto quanto saber o que ela tem.
+        </div>
+      </section>
+
+      <!-- ============================================ -->
+      <section class="panel" id="fecho">
+        <div class="eyebrow">Fechamento</div>
+        <h2>A pilha inteira, de baixo para cima</h2>
+        <p>Chegou ao fim do percurso. Vale reler esta sequência antes da P2 — ela é o resumo da disciplina em oito linhas.</p>
+
+        <div class="timeline">
+          <div class="tl-row">
+            <span class="tl-date">módulo 01</span>
+            <span class="tl-what"><b>A máquina</b> — memória única, um acumulador, ciclo de busca e execução. Instrução é dado.</span>
+            <span class="tl-tag">aulas 1–3</span>
+          </div>
+          <div class="tl-row">
+            <span class="tl-date">módulo 02</span>
+            <span class="tl-what"><b>Linguagem simbólica absoluta</b> — nomes no lugar de números, e os idiomas que a pobreza da máquina obriga.</span>
+            <span class="tl-tag">aula 4</span>
+          </div>
+          <div class="tl-row">
+            <span class="tl-date">módulo 03</span>
+            <span class="tl-what"><b>Simulação e máquinas virtuais</b> — o ciclo em software, e eventos para modelar o que leva tempo diferente.</span>
+            <span class="tl-tag">aulas 5–8</span>
+          </div>
+          <div class="tl-row">
+            <span class="tl-date">módulo 04</span>
+            <span class="tl-what"><b>Montadores I e II</b> — duas passagens ou uma com remendo, porque um símbolo pode ser usado antes de definido.</span>
+            <span class="tl-tag">aulas 9–10</span>
+          </div>
+          <div class="tl-row">
+            <span class="tl-date">módulo 05</span>
+            <span class="tl-what"><b>Relocáveis e modularidade</b> — resolver símbolos entre módulos e somar deslocamento aos campos certos.</span>
+            <span class="tl-tag">aulas 11–14</span>
+          </div>
+          <div class="tl-row">
+            <span class="tl-date">— P1 —</span>
+            <span class="tl-what"><b>09/03</b> — a prova cobre tudo acima: aulas 1 a 14</span>
+            <span class="tl-tag">prova</span>
+          </div>
+          <div class="tl-row">
+            <span class="tl-date">módulo 06</span>
+            <span class="tl-what"><b>Macros e Montadores IV</b> — texto por texto, antes de tudo; depois, o montador que já expande.</span>
+            <span class="tl-tag">aulas 15–16</span>
+          </div>
+          <div class="tl-row">
+            <span class="tl-date">módulo 07</span>
+            <span class="tl-what"><b>Alto nível e compiladores</b> — entrada aninhada exige gramática; a saída volta para a linguagem do módulo 02.</span>
+            <span class="tl-tag">aulas 17–23</span>
+          </div>
+          <div class="tl-row">
+            <span class="tl-date">módulo 08</span>
+            <span class="tl-what"><b>Sistemas operacionais</b> — residente, carrega os outros, arbitra os recursos. Usa tudo acima.</span>
+            <span class="tl-tag">aulas 24–26</span>
+          </div>
+          <div class="tl-row">
+            <span class="tl-date">— P2 —</span>
+            <span class="tl-what"><b>23/04</b> — a prova cobre das aulas 15 a 26 · <b>SUB em 30/04</b></span>
+            <span class="tl-tag">prova</span>
+          </div>
+        </div>
+
+        <div class="callout">
+          <b>Se sobrar uma frase na memória depois da prova, que seja esta:</b> cada camada desta pilha existe para resolver um problema que a camada de baixo criou ao ser simples demais, e nenhuma delas é mágica — todas são programas, e você escreveu quase todos no laboratório.
+        </div>
+      </section>
+
+      <a class="next-module" href="ep.html">
+        <span>
+          <span class="nm-label">Agora o que importa</span>
+          <span class="nm-title">EP · plano de ataque para as quatro aulas</span>
+        </span>
+        <span class="nm-arrow">→</span>
+      </a>
+
+    </main>
+
+    <footer>
+      <div class="src-legend">
+        <span><i class="k-prof"></i> recorte da disciplina ("um pouco de sistemas operacionais"): reunião de apresentação</span>
+        <span><i class="k-ext"></i> conceitos, esquemas e exemplos: escritos aqui, a conferir com a apostila do Prof. JJ</span>
+      </div>
+      <p class="foot-note">PCS3616 · Módulo 08 — Sistemas operacionais</p>
+    </footer>
+
+  </div>
+</div>
+
+<script src="script.js"></script>
+</body>
+</html>

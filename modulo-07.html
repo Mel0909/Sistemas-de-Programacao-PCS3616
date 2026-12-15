@@ -1,0 +1,349 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Módulo 07 · Alto nível e compiladores — PCS3616</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="estilo.css">
+</head>
+<body>
+
+<div class="grid-overlay"></div>
+<div class="app-shell">
+
+  <aside class="sidebar">
+    <div class="brand"><a href="index.html">PCS 3616</a></div>
+    <div class="brand-sub">Sistemas de Programação<br>Escola Politécnica da USP<br>Prof. João José Neto (teoria)<br>Prof. Higor Amario de Souza (lab)</div>
+    <nav id="sidebarNav"></nav>
+  </aside>
+
+  <div class="content-col">
+
+    <nav class="topbar" id="top">
+      <div class="crumb-group">
+        <button class="menu-toggle" id="menuToggle" aria-label="Abrir/fechar menu" aria-expanded="true">
+          <span></span><span></span><span></span>
+        </button>
+        <span class="crumb">Módulo 07 · Alto nível e compiladores</span>
+      </div>
+      <div class="tabs">
+        <a href="#salto">O salto</a>
+        <a href="#fases">As fases</a>
+        <a href="#lexica">Léxica</a>
+        <a href="#sintatica">Sintática</a>
+        <a href="#semantica">Semântica</a>
+        <a href="#geracao">Geração de código</a>
+        <a href="#tabela">Tabela de símbolos</a>
+        <a href="#familia">A família toda</a>
+      </div>
+    </nav>
+
+    <header class="hero solo">
+      <div class="hero-text">
+        <div class="eyebrow">Módulo 07 · subir de nível</div>
+        <h1><span class="tone-a">O montador lê linhas.</span> <span class="tone-b">O compilador lê estrutura.</span></h1>
+        <p class="hero-sub">A diferença entre montar e compilar não é o tamanho do programa: é a natureza da entrada. Uma linha de montagem é independente das outras — dá para traduzi-la olhando só para ela. Já <code>if (a+b)*c &gt; 0 then …</code> é uma coisa aninhada, cujo significado depende de como as partes se encaixam. Para tratar entrada aninhada é preciso <b>gramática</b>, e é por isso que compiladores trazem consigo toda a teoria de linguagens formais.</p>
+        <div class="hero-meta">
+          <span><b>Aulas</b>17 a 23 · 19/03 e 06/04</span>
+          <span><b>Cai na</b>P2</span>
+          <span><b>Entrada</b>linguagem de alto nível</span>
+          <span><b>Saída</b>linguagem de montagem ou código de máquina</span>
+          <span><b>Diferença-chave</b>a entrada tem estrutura aninhada</span>
+        </div>
+      </div>
+    </header>
+
+    <main>
+
+      <!-- ============================================ -->
+      <section class="panel" id="salto">
+        <div class="eyebrow">O salto</div>
+        <h2>Por que o montador não escala</h2>
+        <p>Compare as duas entradas abaixo. A primeira é traduzível linha a linha; a segunda não é traduzível de jeito nenhum sem antes descobrir qual operação se aplica a quê.</p>
+
+        <div class="pass-grid">
+          <div class="card">
+            <span class="tag">Entrada do montador</span>
+            <div class="asmblock" style="margin-top:0.7rem"><span class="op">LD</span> <span class="ar">A</span>
+<span class="op">+</span>  <span class="ar">B</span>
+<span class="op">MM</span> <span class="ar">C</span></div>
+            <p style="margin-top:0.8rem">Três linhas, três instruções, nesta ordem. A tradução de cada uma não depende das outras.</p>
+          </div>
+          <div class="card">
+            <span class="tag amber">Entrada do compilador</span>
+            <div class="asmblock" style="margin-top:0.7rem">C := (A + B) * (A - B)</div>
+            <p style="margin-top:0.8rem">Uma linha, seis instruções na saída, numa ordem que <b>não</b> é a ordem em que os símbolos aparecem. Antes de gerar qualquer coisa é preciso saber que o <code>*</code> se aplica aos dois parênteses.</p>
+          </div>
+        </div>
+
+        <div class="callout">
+          <b>Essa é a definição operacional de "alto nível":</b> a distância entre a ordem do texto e a ordem da execução. Quanto maior, mais trabalho de análise e mais liberdade de geração — e é nessa folga que vive a otimização.
+        </div>
+      </section>
+
+      <!-- ============================================ -->
+      <section class="panel" id="fases">
+        <div class="eyebrow">Arquitetura</div>
+        <h2>As fases, e o que atravessa cada fronteira</h2>
+        <p>A divisão clássica em fases não é burocracia: cada fase trabalha com uma representação diferente, e saber <b>o que entra e o que sai</b> de cada uma é a resposta padrão da prova.</p>
+
+        <div class="table-wrap">
+          <table class="ntable">
+            <thead>
+              <tr><th>Fase</th><th>Recebe</th><th>Entrega</th><th>Erro que detecta</th></tr>
+            </thead>
+            <tbody>
+              <tr class="hl"><td class="txt"><b>Análise léxica</b></td><td class="txt">sequência de caracteres</td><td class="txt">sequência de símbolos (<em>tokens</em>)</td><td class="txt">caractere inválido, identificador malformado</td></tr>
+              <tr class="hl"><td class="txt"><b>Análise sintática</b></td><td class="txt">sequência de símbolos</td><td class="txt">árvore de derivação</td><td class="txt">estrutura inválida: parêntese sem par, comando incompleto</td></tr>
+              <tr class="hl"><td class="txt"><b>Análise semântica</b></td><td class="txt">árvore</td><td class="txt">árvore anotada + tabela de símbolos</td><td class="txt">variável não declarada, tipos incompatíveis</td></tr>
+              <tr><td class="txt"><b>Geração de código</b></td><td class="txt">árvore anotada</td><td class="txt">código de montagem ou de máquina</td><td class="txt">— (aqui já não se detecta erro do programa)</td></tr>
+              <tr><td class="txt"><b>Otimização</b></td><td class="txt">código</td><td class="txt">código equivalente, melhor</td><td class="txt">—</td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div class="callout">
+          <b>Léxico, sintático e semântico não são "três níveis de rigor":</b> são três perguntas diferentes. O léxico pergunta <em>quais são as palavras</em>; o sintático, <em>as palavras formam uma frase válida</em>; o semântico, <em>a frase válida faz sentido</em>. "<code>X := 2 +;</code>" é erro sintático. "<code>X := Y</code>" com <code>Y</code> nunca declarado é erro semântico, e sintaticamente irretocável.
+        </div>
+      </section>
+
+      <!-- ============================================ -->
+      <section class="panel" id="lexica">
+        <div class="eyebrow">Fase 1</div>
+        <h2>Análise léxica</h2>
+        <p>Agrupa caracteres em símbolos e descarta o que não significa nada — espaço, quebra de linha, comentário. É a fase mais simples e tem uma base teórica exata: <b>linguagens regulares</b>, reconhecidas por autômatos finitos.</p>
+
+        <div class="asmblock"><span class="cm">; entrada (caracteres)</span>
+C := (A + B) * <span class="hx">10</span>;
+
+<span class="cm">; saida (simbolos, cada um com classe e valor)</span>
+IDENT(<span class="ar">C</span>)  ATRIB  ABRE  IDENT(<span class="ar">A</span>)  SOMA  IDENT(<span class="ar">B</span>)  FECHA
+MULT     NUM(<span class="hx">10</span>)  PVIRG</div>
+
+        <div class="card-grid three">
+          <div class="card">
+            <span class="tag">Por que autômato finito basta</span>
+            <h3>Nada aqui é aninhado</h3>
+            <p>Reconhecer "uma letra seguida de letras ou dígitos" não exige memória de profundidade. Um autômato finito — ou seja, um conjunto de estados e transições — dá conta, e é por isso que esta fase é separada.</p>
+          </div>
+          <div class="card">
+            <span class="tag">O que ele já resolve</span>
+            <h3>Palavras reservadas</h3>
+            <p>Distinguir <code>if</code> de um identificador qualquer é decisão léxica, geralmente feita consultando uma lista depois de reconhecer o identificador.</p>
+          </div>
+          <div class="card">
+            <span class="tag teal">A ponte com o curso</span>
+            <h3>O montador também tem</h3>
+            <p>Separar rótulo, operação e operando numa linha de montagem <em>é</em> análise léxica — só que trivial, porque os campos são posicionais. O compilador faz a mesma coisa num texto sem colunas fixas.</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- ============================================ -->
+      <section class="panel" id="sintatica">
+        <div class="eyebrow">Fase 2</div>
+        <h2>Análise sintática</h2>
+        <p>Verifica se a sequência de símbolos pode ser derivada da gramática da linguagem e, no caminho, constrói a <b>árvore</b> que mostra como. É aqui que a precedência de operadores deixa de ser uma convenção e passa a ser uma propriedade da gramática.</p>
+
+        <div class="asmblock"><span class="cm">; uma gramatica de expressoes, com precedencia embutida na estrutura</span>
+EXPR   -&gt; EXPR <span class="op">+</span> TERMO  |  EXPR <span class="op">-</span> TERMO  |  TERMO
+TERMO  -&gt; TERMO <span class="op">*</span> FATOR  |  TERMO <span class="op">/</span> FATOR  |  FATOR
+FATOR  -&gt; <span class="ar">IDENT</span>  |  <span class="ar">NUM</span>  |  <span class="op">(</span> EXPR <span class="op">)</span></div>
+
+        <p>A precedência do <code>*</code> sobre o <code>+</code> não está escrita em lugar nenhum como regra — ela é consequência de <code>*</code> aparecer num nível mais baixo da gramática. Quem deriva <code>A + B * C</code> por essa gramática só consegue chegar numa árvore em que a multiplicação está mais funda, e portanto é avaliada primeiro.</p>
+
+        <div class="asmblock"><span class="cm">; A + B * C  so pode derivar nesta arvore</span>
+
+            <span class="op">+</span>
+           <span class="cm">/ \</span>
+          <span class="ar">A</span>   <span class="op">*</span>
+             <span class="cm">/ \</span>
+            <span class="ar">B</span>   <span class="ar">C</span>
+
+<span class="cm">; o percurso em pos-ordem ja da a ordem de avaliacao: B*C, depois A+(...)</span></div>
+
+        <div class="callout">
+          <b>Aqui é onde linguagens formais entram no curso.</b> Gramáticas livres de contexto, derivações, árvores, reconhecedores descendentes e ascendentes: o aparato existe porque estrutura aninhada exige memória de profundidade — isto é, pilha — que autômato finito não tem. Se a prova de teoria pedir "por que a análise sintática não pode ser feita por autômato finito", esta é a resposta, em uma frase: <b>parênteses balanceados em profundidade arbitrária não são reconhecíveis por uma máquina de estados finitos</b>.
+        </div>
+
+        <div class="callout warn">
+          <b>Profundidade de tratamento:</b> quanto de teoria de linguagens formais entra na prova depende do recorte do Prof. JJ, e isso o planejamento aula a aula vai dizer. O que é seguro saber de qualquer forma: o que é uma gramática, o que é uma derivação, o que é a árvore sintática, e por que a precedência mora na gramática.
+        </div>
+      </section>
+
+      <!-- ============================================ -->
+      <section class="panel" id="semantica">
+        <div class="eyebrow">Fase 3</div>
+        <h2>Análise semântica</h2>
+        <p>A árvore está correta como estrutura; falta saber se ela significa alguma coisa. Esta fase consulta e alimenta a <b>tabela de símbolos</b>, e é a primeira que precisa lembrar de coisas ditas longe dali no texto.</p>
+
+        <div class="card-grid">
+          <div class="card">
+            <span class="tag">Verifica</span>
+            <h3>Declaração e uso</h3>
+            <p>Todo identificador usado foi declarado? Foi declarado duas vezes no mesmo escopo? É aqui que "variável não declarada" aparece.</p>
+          </div>
+          <div class="card">
+            <span class="tag">Verifica</span>
+            <h3>Compatibilidade</h3>
+            <p>A operação faz sentido para os tipos envolvidos? Precisa de conversão? Numa linguagem sem tipos, esta parte encolhe quase a zero — o que explica por que linguagens simples têm compiladores simples.</p>
+          </div>
+          <div class="card">
+            <span class="tag amber">Decide</span>
+            <h3>Alocação</h3>
+            <p>Quanto espaço cada variável ocupa e onde. Na MVN, isso vira posições de memória reservadas com <code>$</code> e <code>K</code> — a mesma alocação que você fazia à mão no módulo 02.</p>
+          </div>
+          <div class="card">
+            <span class="tag teal">Anota</span>
+            <h3>A árvore enriquecida</h3>
+            <p>A saída não é um relatório, é a árvore com informação acrescentada em cada nó: tipo, endereço, tamanho. É disso que a geração de código vive.</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- ============================================ -->
+      <section class="panel" id="geracao">
+        <div class="eyebrow">Fase 4</div>
+        <h2>Geração de código para a MVN</h2>
+        <p>Aqui o curso fecha o círculo: a saída do compilador é a linguagem do módulo 02, e todas as limitações da MVN viram <em>regras de geração</em>. Gerar código para uma máquina de um acumulador é um exercício de decidir quando salvar o AC.</p>
+
+        <div class="solve-step">
+          <span class="step-num">1</span>
+          <div class="step-body">
+            <span class="step-title">Percorre a árvore em pós-ordem</span>
+            <p>Filhos antes do pai: para avaliar um nó de operação é preciso ter os dois operandos prontos.</p>
+          </div>
+        </div>
+        <div class="solve-step">
+          <span class="step-num">2</span>
+          <div class="step-body">
+            <span class="step-title">Folha vira <code>LD</code> ou <code>LV</code></span>
+            <p>Identificador: <code>LD nome</code>. Constante: <code>LV valor</code>. É a distinção do módulo 01, agora automatizada.</p>
+          </div>
+        </div>
+        <div class="solve-step">
+          <span class="step-num">3</span>
+          <div class="step-body">
+            <span class="step-title">Nó de operação precisa de um temporário</span>
+            <p>Com um acumulador só, avaliar a segunda sub-árvore destrói o resultado da primeira. A solução é a do módulo 02: <code>MM TEMP</code> antes, e a operação contra <code>TEMP</code> depois.</p>
+          </div>
+        </div>
+
+        <div class="asmblock"><span class="cm">; C := (A + B) * (A - B)   gerado mecanicamente da arvore</span>
+        <span class="op">LD</span>  <span class="ar">A</span>
+        <span class="op">+</span>   <span class="ar">B</span>
+        <span class="op">MM</span>  <span class="ar">T1</span>      <span class="cm">; salva a primeira sub-arvore</span>
+        <span class="op">LD</span>  <span class="ar">A</span>
+        <span class="op">-</span>   <span class="ar">B</span>
+        <span class="op">*</span>   <span class="ar">T1</span>      <span class="cm">; multiplica pelo que estava salvo</span>
+        <span class="op">MM</span>  <span class="ar">C</span>
+<span class="lb">T1</span>      <span class="ps">$</span>   <span class="hx">/002</span>    <span class="cm">; temporario alocado pelo compilador</span></div>
+
+        <div class="callout">
+          <b>Por que a ordem importa:</b> gerando na ordem acima gasta-se <b>um</b> temporário. Gerando a sub-árvore da direita primeiro, gasta-se um também — mas em expressões mais fundas a escolha muda o número de temporários necessários. Avaliar primeiro a sub-árvore "mais difícil" é um resultado clássico de geração de código, e é a resposta elegante para "como reduzir o número de temporários".
+        </div>
+
+        <div class="callout trap">
+          <b>Temporários não são de graça.</b> Cada um é uma posição de memória que o compilador aloca por conta própria, com nome que não pode colidir com os do programador — exatamente o problema de rótulo único do módulo 06, resolvido do mesmo jeito: prefixo que o usuário não consegue escrever.
+        </div>
+
+        <h3 style="margin-top:1.8rem">Comandos de controle</h3>
+        <p>Estruturas de alto nível viram desvios, e a geração é mecânica:</p>
+
+        <div class="asmblock"><span class="cm">; if X = 0 then CMD1 else CMD2</span>
+        <span class="op">LD</span>  <span class="ar">X</span>
+        <span class="op">JZ</span>  <span class="lb">ENTAO</span>
+        <span class="cm">&lt;código de CMD2&gt;</span>
+        <span class="op">JP</span>  <span class="lb">FIMSE</span>
+<span class="lb">ENTAO</span>   <span class="cm">&lt;código de CMD1&gt;</span>
+<span class="lb">FIMSE</span>   <span class="cm">; segue</span>
+
+<span class="cm">; while X &lt;&gt; 0 do CMD</span>
+<span class="lb">TESTE</span>   <span class="op">LD</span>  <span class="ar">X</span>
+        <span class="op">JZ</span>  <span class="lb">FIMENQ</span>
+        <span class="cm">&lt;código de CMD&gt;</span>
+        <span class="op">JP</span>  <span class="lb">TESTE</span>
+<span class="lb">FIMENQ</span>  <span class="cm">; segue</span></div>
+
+        <div class="callout">
+          <b>Repare no que o compilador acabou de fazer:</b> ele precisou do endereço de <code>FIMSE</code> antes de gerar o código que o usa — <b>referência adiante</b>, o mesmo problema do módulo 04, resolvido do mesmo jeito (emitir com buraco e remendar, ou gerar para um fonte de montagem com rótulos e deixar o montador resolver). A segunda opção é a razão pela qual compiladores didáticos geram <em>linguagem de montagem</em> em vez de código de máquina: delega-se o problema para quem já o resolve.
+        </div>
+      </section>
+
+      <!-- ============================================ -->
+      <section class="panel" id="tabela">
+        <div class="eyebrow">A estrutura central</div>
+        <h2>A tabela de símbolos, de novo — agora com escopo</h2>
+        <p>A mesma estrutura do montador, com duas diferenças que mudam tudo.</p>
+
+        <div class="table-wrap">
+          <table class="ntable">
+            <thead>
+              <tr><th></th><th>No montador</th><th>No compilador</th></tr>
+            </thead>
+            <tbody>
+              <tr><td class="txt"><b>O que guarda</b></td><td class="txt">nome → endereço</td><td class="txt">nome → endereço, tipo, tamanho, escopo, natureza</td></tr>
+              <tr class="hl"><td class="txt"><b>Estrutura</b></td><td class="txt">plana: um nome vale no programa todo</td><td class="txt">em blocos: o mesmo nome pode valer coisas diferentes em lugares diferentes</td></tr>
+              <tr><td class="txt"><b>Tempo de vida</b></td><td class="txt">dura a montagem inteira</td><td class="txt">entradas nascem e morrem conforme os blocos abrem e fecham</td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div class="callout">
+          <b>Escopo é a ideia nova deste módulo.</b> No montador, dois rótulos iguais são sempre erro. No compilador, duas variáveis <code>i</code> em procedimentos diferentes são normais, e a busca por um nome precisa percorrer os escopos do mais interno para o mais externo. Essa é a diferença entre uma tabela e uma pilha de tabelas — e é o que macro, no módulo 06, explicitamente <em>não</em> tem.
+        </div>
+      </section>
+
+      <!-- ============================================ -->
+      <section class="panel" id="familia">
+        <div class="eyebrow">Fechamento</div>
+        <h2>Toda a família, numa tabela</h2>
+        <p>Com o módulo 07 no lugar, dá para fechar a comparação entre todos os tradutores do curso. Esta tabela é um ótimo resumo de revisão para a P2.</p>
+
+        <div class="table-wrap">
+          <table class="ntable">
+            <thead>
+              <tr><th>Programa</th><th>Entrada</th><th>Saída</th><th>Estrutura da entrada</th><th>Executa?</th></tr>
+            </thead>
+            <tbody>
+              <tr><td class="txt"><b>Macroprocessador</b></td><td class="txt">texto com macros</td><td class="txt">texto</td><td class="txt">linhas</td><td class="txt">não</td></tr>
+              <tr><td class="txt"><b>Montador</b></td><td class="txt">montagem</td><td class="txt">objeto</td><td class="txt">linhas independentes</td><td class="txt">não</td></tr>
+              <tr><td class="txt"><b>Ligador</b></td><td class="txt">objetos</td><td class="txt">objeto</td><td class="txt">módulos e tabelas</td><td class="txt">não</td></tr>
+              <tr><td class="txt"><b>Carregador</b></td><td class="txt">objeto</td><td class="txt">memória</td><td class="txt">registros</td><td class="txt">não</td></tr>
+              <tr class="hl"><td class="txt"><b>Compilador</b></td><td class="txt">alto nível</td><td class="txt">montagem / máquina</td><td class="txt"><b>aninhada</b></td><td class="txt">não</td></tr>
+              <tr class="hl"><td class="txt"><b>Interpretador</b></td><td class="txt">programa</td><td class="txt">—</td><td class="txt">qualquer</td><td class="txt"><b>sim</b></td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div class="callout">
+          <b>A única linha diferente de todas é a última.</b> Tudo no curso traduz, menos o interpretador, que executa. E o compilador é o único cuja entrada tem estrutura aninhada — daí a gramática. Essas duas observações respondem, sozinhas, boa parte das questões conceituais de uma prova de teoria.
+        </div>
+      </section>
+
+      <a class="next-module" href="modulo-08.html">
+        <span>
+          <span class="nm-label">Próximo módulo</span>
+          <span class="nm-title">08 · Sistemas operacionais</span>
+        </span>
+        <span class="nm-arrow">→</span>
+      </a>
+
+    </main>
+
+    <footer>
+      <div class="src-legend">
+        <span><i class="k-prof"></i> recorte da disciplina (compiladores): reunião de apresentação</span>
+        <span><i class="k-ext"></i> fases, gramáticas, geração de código e exemplos: escritos aqui, a conferir com a apostila do Prof. JJ</span>
+      </div>
+      <p class="foot-note">PCS3616 · Módulo 07 — Alto nível e compiladores</p>
+    </footer>
+
+  </div>
+</div>
+
+<script src="script.js"></script>
+</body>
+</html>
